@@ -70,7 +70,7 @@ class StudentDoctorListScreen extends StatelessWidget {
                               alignment: Alignment.center,
                               child: Text('${d.unread}', style: GoogleFonts.cairo(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
                             ),
-                          const AppIcon('chevronLeft', size: 14, strokeWidth: 2, color: AppColors.textMuted),
+                          AppIcon('chevronLeft', size: 14, strokeWidth: 2, color: AppColors.textMuted),
                         ],
                       ),
                     ),
@@ -222,7 +222,7 @@ class _ChatDoctorScreenState extends State<ChatDoctorScreen> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: const BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
+              decoration: BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
               child: Row(
                 children: [
                   Container(
@@ -230,7 +230,7 @@ class _ChatDoctorScreenState extends State<ChatDoctorScreen> {
                     height: 40,
                     decoration: BoxDecoration(color: AppColors.bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                     alignment: Alignment.center,
-                    child: const AppIcon('file', size: 17, strokeWidth: 2, color: AppColors.textSub),
+                    child: AppIcon('file', size: 17, strokeWidth: 2, color: AppColors.textSub),
                   ),
                   const SizedBox(width: 10),
                   InkWell(

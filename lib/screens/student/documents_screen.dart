@@ -68,6 +68,8 @@ class DocumentsScreen extends StatelessWidget {
                           onTap: () {
                             if (d.title == 'طلب شهادة التخرج') {
                               onNav?.call('graduation');
+                            } else if (d.title == 'طلب تظلم') {
+                              onNav?.call('grade-appeal-request');
                             }
                           },
                         );
@@ -258,7 +260,7 @@ class _GraduationScreenState extends State<GraduationScreen> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: const BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
+                    decoration: BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
                     child: PrimaryButton(
                       label: 'إرسال الطلب',
                       onPressed: ready ? () => setState(() => _confirm = true) : null,

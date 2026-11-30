@@ -172,12 +172,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 14),
                             Row(
                               children: [
-                                const Expanded(child: Divider(color: AppColors.border)),
+                                Expanded(child: Divider(color: AppColors.border)),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                   child: Text('أو', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
                                 ),
-                                const Expanded(child: Divider(color: AppColors.border)),
+                                Expanded(child: Divider(color: AppColors.border)),
                               ],
                             ),
                             const SizedBox(height: 14),
@@ -315,7 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              const AppIcon('lock', size: 17, strokeWidth: 1.8, color: AppColors.textMuted),
+              AppIcon('lock', size: 17, strokeWidth: 1.8, color: AppColors.textMuted),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(

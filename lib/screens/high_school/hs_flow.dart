@@ -221,7 +221,7 @@ class _HSApplicationScreenState extends State<HSApplicationScreen> {
                               onChanged: (_) => setState(() {}),
                               textAlign: TextAlign.right,
                               style: GoogleFonts.cairo(fontSize: 13),
-                              decoration: InputDecoration(hintText: 'اكتب الاسم كما هو في بطاقة الرقم القومي', hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted), filled: true, fillColor: AppColors.bg, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.border))),
+                              decoration: InputDecoration(hintText: 'اكتب الاسم كما هو في بطاقة الرقم القومي', hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted), filled: true, fillColor: AppColors.bg, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.border))),
                             ),
                             const SizedBox(height: 13),
                             Text('الرقم القومي', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSub)),
@@ -280,7 +280,7 @@ class _HSApplicationScreenState extends State<HSApplicationScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: const BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
+                  decoration: BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
                   child: PrimaryButton(label: 'إرسال الطلب', onPressed: _ready ? () => setState(() => _confirm = true) : null),
                 ),
               ],
@@ -334,7 +334,7 @@ class _ConfirmBox extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onCancel,
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.text, side: const BorderSide(color: AppColors.border), padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.text, side: BorderSide(color: AppColors.border), padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   child: Text('إلغاء', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700)),
                 ),
               ),

@@ -201,7 +201,7 @@ class _ProcedureDetailScreenState extends State<ProcedureDetailScreen> {
                                 ),
                               ),
                             ),
-                            if (i < proc.documents.length - 1) const Divider(height: 1, color: AppColors.border, indent: 50),
+                            if (i < proc.documents.length - 1) Divider(height: 1, color: AppColors.border, indent: 50),
                           ],
                         );
                       }),
@@ -274,7 +274,7 @@ class _ProcedureDetailScreenState extends State<ProcedureDetailScreen> {
                   const SizedBox(height: 16),
                   Center(
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const AppIcon('info', size: 13, color: AppColors.textMuted),
+                      AppIcon('info', size: 13, color: AppColors.textMuted),
                       const SizedBox(width: 6),
                       Text(proc.lastUpdated, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
                     ]),
@@ -318,7 +318,7 @@ class _ProcedureDetailScreenState extends State<ProcedureDetailScreen> {
       builder: (context) {
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          decoration:  BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -375,7 +375,7 @@ class _ReportSheetContentState extends State<_ReportSheetContent> {
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        decoration:  BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

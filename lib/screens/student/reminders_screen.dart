@@ -108,7 +108,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(children: [
-                              const AppIcon('calendar', size: 12, color: AppColors.textMuted),
+                              AppIcon('calendar', size: 12, color: AppColors.textMuted),
                               const SizedBox(width: 5),
                               Text(r.deadline, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
                             ]),

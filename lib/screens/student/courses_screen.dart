@@ -230,7 +230,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: const BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
+          decoration: BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
           child: Column(
             children: [
               Container(
@@ -253,7 +253,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                       decoration: BoxDecoration(color: AppColors.bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Row(children: [
-                        const AppIcon('search', size: 14, strokeWidth: 2, color: AppColors.textMuted),
+                        AppIcon('search', size: 14, strokeWidth: 2, color: AppColors.textMuted),
                         const SizedBox(width: 6),
                         Expanded(
                           child: TextField(
@@ -357,7 +357,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: const BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
+          decoration: BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
           child: Row(
             children: [
               Expanded(
@@ -422,7 +422,7 @@ class _ConfirmOverlay extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onCancel,
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.text, side: const BorderSide(color: AppColors.border), padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.text, side: BorderSide(color: AppColors.border), padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   child: Text('إلغاء', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w700)),
                 ),
               ),

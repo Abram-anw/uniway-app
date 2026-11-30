@@ -1,24 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../models/student_request.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_icon.dart';
 import '../../widgets/common.dart';
 
-class _ToggleRow {
-  final String key, label, sub;
-  const _ToggleRow(this.key, this.label, this.sub);
-}
-
-const _toggleRows = [
-  _ToggleRow('academic', 'التنبيهات الأكاديمية', 'الدرجات والتسجيل والمحاضرات'),
-  _ToggleRow('requests', 'تحديثات الطلبات', 'تغيّر حالة الطلب والمستندات'),
-  _ToggleRow('messages', 'الرسائل', 'الدكاترة وشؤون الطلاب'),
-  _ToggleRow('marketing', 'الأخبار والفعاليات', 'إعلانات الجامعة والأنشطة'),
-  _ToggleRow('biometric', 'الدخول بالبصمة', 'حماية أسرع لهذا الجهاز'),
-];
-
-/// إعدادات الحساب والتنبيهات والأمان.
-class StudentSettingsScreen extends StatefulWidget {
+/// خيارات تحديث بيانات الحساب ومعلومات التطبيق.
+class StudentSettingsScreen extends StatelessWidget {
   final VoidCallback onBack;
   final ValueChanged<String> onNavigate;
 
@@ -29,19 +18,6 @@ class StudentSettingsScreen extends StatefulWidget {
   });
 
   @override
-  State<StudentSettingsScreen> createState() => _StudentSettingsScreenState();
-}
-
-class _StudentSettingsScreenState extends State<StudentSettingsScreen> {
-  final Map<String, bool> _toggles = {
-    'academic': true,
-    'requests': true,
-    'messages': true,
-    'marketing': false,
-    'biometric': true
-  };
-
-  @override
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.bg,
@@ -49,90 +25,18 @@ class _StudentSettingsScreenState extends State<StudentSettingsScreen> {
         child: Column(
           children: [
             BackHeader(
-                title: 'الإعدادات',
-                sub: 'الحساب والتنبيهات والأمان',
-                onBack: widget.onBack),
+                title: 'تحديث بيانات',
+                sub: 'إدارة بيانات الحساب ومعلومات التطبيق',
+                onBack: onBack),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
-                  Text('التنبيهات والأمان',
+                  Text('الحساب والتطبيق',
                       style: GoogleFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textSub)),
-                  const SizedBox(height: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border)),
-                    child: Column(
-                      children: List.generate(_toggleRows.length, (i) {
-                        final row = _toggleRows[i];
-                        final on = _toggles[row.key] ?? false;
-                        return Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 13),
-                              child: Row(children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(row.label,
-                                          style: GoogleFonts.cairo(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.text)),
-                                      Text(row.sub,
-                                          style: GoogleFonts.cairo(
-                                              fontSize: 11,
-                                              color: AppColors.textMuted)),
-                                    ],
-                                  ),
-                                ),
-                                InkWell(
-                                  onTap: () =>
-                                      setState(() => _toggles[row.key] = !on),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    width: 42,
-                                    height: 24,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 3),
-                                    decoration: BoxDecoration(
-                                        color: on
-                                            ? AppColors.blue
-                                            : AppColors.border,
-                                        borderRadius:
-                                            BorderRadius.circular(20)),
-                                    alignment: on
-                                        ? Alignment.centerRight
-                                        : Alignment.centerLeft,
-                                    child: Container(
-                                        width: 18,
-                                        height: 18,
-                                        decoration: const BoxDecoration(
-                                            color: Colors.white,
-                                            shape: BoxShape.circle)),
-                                  ),
-                                ),
-                              ]),
-                            ),
-                            if (i < _toggleRows.length - 1)
-                              const Divider(
-                                  height: 1,
-                                  color: AppColors.border,
-                                  indent: 16),
-                          ],
-                        );
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
                   Container(
                     decoration: BoxDecoration(
                         color: AppColors.card,
@@ -146,7 +50,7 @@ class _StudentSettingsScreenState extends State<StudentSettingsScreen> {
                           bg: AppColors.blueLight,
                           title: 'بيانات الحساب',
                           sub: 'البريد الجامعي ورقم الهاتف',
-                          onTap: () => widget.onNavigate('account-data'),
+                          onTap: () => onNavigate('account-data'),
                         ),
                         RowItem(
                           icon: 'lock',
@@ -154,7 +58,7 @@ class _StudentSettingsScreenState extends State<StudentSettingsScreen> {
                           bg: AppColors.purpleLight,
                           title: 'تغيير كلمة المرور',
                           sub: 'تحديث كلمة مرور حسابك',
-                          onTap: () => widget.onNavigate('change-password'),
+                          onTap: () => onNavigate('change-password'),
                         ),
                         RowItem(
                           icon: 'info',
@@ -163,7 +67,123 @@ class _StudentSettingsScreenState extends State<StudentSettingsScreen> {
                           title: 'عن UNIWAY',
                           sub: 'الإصدار 2.4.1 · سياسة الخصوصية',
                           divider: false,
-                          onTap: () => widget.onNavigate('about-app'),
+                          onTap: () => onNavigate('about-app'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppSettingsScreen extends StatefulWidget {
+  final VoidCallback onBack;
+  final bool notificationsEnabled;
+  final bool darkModeEnabled;
+  final Future<void> Function(bool enabled) onNotificationsChanged;
+  final Future<void> Function(bool enabled) onDarkModeChanged;
+
+  const AppSettingsScreen({
+    super.key,
+    required this.onBack,
+    required this.notificationsEnabled,
+    required this.darkModeEnabled,
+    required this.onNotificationsChanged,
+    required this.onDarkModeChanged,
+  });
+
+  @override
+  State<AppSettingsScreen> createState() => _AppSettingsScreenState();
+}
+
+class _AppSettingsScreenState extends State<AppSettingsScreen> {
+  Future<void> _updateSetting(Future<void> Function() update) async {
+    try {
+      await update();
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر حفظ الإعدادات: $error')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.bg,
+      child: SafeArea(
+        child: Column(
+          children: [
+            BackHeader(
+              title: 'الإعدادات',
+              sub: 'إعدادات إشعارات التطبيق ومظهره',
+              onBack: widget.onBack,
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        SwitchListTile.adaptive(
+                          secondary: const Icon(Icons.notifications_outlined),
+                          title: Text(
+                            'إشعارات التطبيق',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'إظهار أو إخفاء مؤشرات الإشعارات داخل التطبيق',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          value: widget.notificationsEnabled,
+                          activeTrackColor: AppColors.blue,
+                          onChanged: (enabled) => _updateSetting(
+                            () => widget.onNotificationsChanged(enabled),
+                          ),
+                        ),
+                        Divider(height: 1, color: AppColors.border),
+                        SwitchListTile.adaptive(
+                          secondary: const Icon(Icons.dark_mode_outlined),
+                          title: Text(
+                            'الوضع الداكن',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'تبديل المظهر مع الحفاظ على ألوان UNIWAY',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          value: widget.darkModeEnabled,
+                          activeTrackColor: AppColors.blue,
+                          onChanged: (enabled) => _updateSetting(
+                            () => widget.onDarkModeChanged(enabled),
+                          ),
                         ),
                       ],
                     ),
@@ -333,7 +353,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                           if (_saved) ...[
                             const SizedBox(height: 12),
                             const _SettingsSuccessMessage(
-                              text: 'تم تحديث بيانات التواصل في الجلسة الحالية.',
+                              text:
+                                  'تم تحديث بيانات التواصل في الجلسة الحالية.',
                             ),
                           ],
                         ],
@@ -341,7 +362,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const _SettingsInfoBanner(
+                  _SettingsInfoBanner(
                     icon: 'idCard',
                     color: AppColors.textSub,
                     bg: AppColors.blueLight,
@@ -862,11 +883,11 @@ InputDecoration _settingsInputDecoration({
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderSide: BorderSide(color: AppColors.border),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderSide: BorderSide(color: AppColors.border),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
@@ -883,25 +904,18 @@ InputDecoration _settingsInputDecoration({
   );
 }
 
-class _StudentPastRequest {
-  final String id, type, date, status;
-  final Color color, bg;
-  final int progressSteps;
-  const _StudentPastRequest(this.id, this.type, this.date, this.status,
-      this.color, this.bg, this.progressSteps);
-}
-
-final _pastRequests = [
-  _StudentPastRequest('REQ-1048', 'طلب بيان حالة', '5 يناير 2025',
-      'قيد المراجعة', AppColors.warning, AppColors.warningLight, 2),
-  _StudentPastRequest('DOC-9921', 'طلب شهادة تخرج', '2 يناير 2025', 'مكتمل',
-      AppColors.success, AppColors.successLight, 4),
-];
-
 /// سجل طلبات الطالب السابقة لشؤون الطلاب مع مؤشر تقدّم بصري.
 class StudentRequestsScreen extends StatelessWidget {
   final VoidCallback onBack;
-  const StudentRequestsScreen({super.key, required this.onBack});
+  final List<StudentRequestSubmission> submissions;
+  final ValueChanged<StudentRequestSubmission> onSelect;
+
+  const StudentRequestsScreen({
+    super.key,
+    required this.onBack,
+    required this.submissions,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -917,69 +931,101 @@ class StudentRequestsScreen extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                children: _pastRequests.map((r) {
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(r.type,
-                                        style: GoogleFonts.cairo(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.text)),
-                                    Text('${r.id} · ${r.date}',
-                                        style: GoogleFonts.cairo(
-                                            fontSize: 11,
-                                            color: AppColors.textMuted)),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                      color: r.bg,
-                                      borderRadius: BorderRadius.circular(20)),
-                                  child: Text(r.status,
-                                      style: GoogleFonts.cairo(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                          color: r.color))),
-                            ]),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: List.generate(4, (i) {
-                            return Expanded(
-                              child: Container(
-                                height: 4,
-                                margin: EdgeInsets.only(left: i < 3 ? 4 : 0),
-                                decoration: BoxDecoration(
-                                    color: i < r.progressSteps
-                                        ? r.color
-                                        : AppColors.border,
-                                    borderRadius: BorderRadius.circular(4)),
-                              ),
-                            );
-                          }),
+                children: submissions.isEmpty
+                    ? [
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            'لا توجد طلبات سابقة.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.cairo(
+                                fontSize: 13, color: AppColors.textMuted),
+                          ),
                         ),
-                      ],
-                    ),
-                  );
-                }).toList(),
+                      ]
+                    : submissions.map((submission) {
+                        final isComplete = submission.status == 'مكتمل';
+                        final color =
+                            isComplete ? AppColors.success : AppColors.warning;
+                        final bg = isComplete
+                            ? AppColors.successLight
+                            : AppColors.warningLight;
+                        return InkWell(
+                          onTap: () => onSelect(submission),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                                color: AppColors.card,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.border)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(submission.request.titleAr,
+                                                style: GoogleFonts.cairo(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors.text)),
+                                            Text(
+                                                '${submission.id} · ${submission.submittedAt}',
+                                                style: GoogleFonts.cairo(
+                                                    fontSize: 11,
+                                                    color:
+                                                        AppColors.textMuted)),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                              color: bg,
+                                              borderRadius:
+                                                  BorderRadius.circular(20)),
+                                          child: Text(submission.status,
+                                              style: GoogleFonts.cairo(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: color))),
+                                      const SizedBox(width: 6),
+                                      AppIcon('chevronLeft',
+                                          size: 14, color: AppColors.textMuted),
+                                    ]),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: List.generate(4, (i) {
+                                    return Expanded(
+                                      child: Container(
+                                        height: 4,
+                                        margin: EdgeInsets.only(
+                                            left: i < 3 ? 4 : 0),
+                                        decoration: BoxDecoration(
+                                            color: i < submission.progressSteps
+                                                ? color
+                                                : AppColors.border,
+                                            borderRadius:
+                                                BorderRadius.circular(4)),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
               ),
             ),
           ],
@@ -989,18 +1035,24 @@ class StudentRequestsScreen extends StatelessWidget {
   }
 }
 
-/// شاشة الدعم والإبلاغ عن مشكلة إدارية أو أكاديمية أو تقنية.
-class SupportScreen extends StatefulWidget {
+/// صفحة التواصل المباشر مع فريق الدعم.
+class SupportScreen extends StatelessWidget {
   final VoidCallback onBack;
   const SupportScreen({super.key, required this.onBack});
 
-  @override
-  State<SupportScreen> createState() => _SupportScreenState();
-}
+  static const _supportEmail = 'uniway.eg@gmail.com';
+  static const _supportPhone = '15264';
 
-class _SupportScreenState extends State<SupportScreen> {
-  bool _sent = false;
-  String _type = 'إدارية';
+  Future<void> _openContact(BuildContext context, Uri uri) async {
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر فتح تطبيق التواصل. استخدم البيانات المعروضة.'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1010,140 +1062,324 @@ class _SupportScreenState extends State<SupportScreen> {
         child: Column(
           children: [
             BackHeader(
-                title: 'الدعم والإبلاغ',
-                sub: 'سنرد عليك خلال يوم عمل',
-                onBack: widget.onBack),
+              title: 'التواصل مع الدعم',
+              sub: 'نحن هنا لمساعدتك',
+              onBack: onBack,
+            ),
             Expanded(
-              child: _sent
-                  ? Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 32, horizontal: 20),
-                        decoration: BoxDecoration(
-                            color: AppColors.card,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border)),
-                        alignment: Alignment.center,
-                        child: Column(children: [
-                          Container(
-                              width: 60,
-                              height: 60,
-                              decoration: const BoxDecoration(
-                                  color: AppColors.successLight,
-                                  shape: BoxShape.circle),
-                              alignment: Alignment.center,
-                              child: const AppIcon('checkCircle',
-                                  size: 28, color: AppColors.success)),
-                          const SizedBox(height: 14),
-                          Text('تم إرسال البلاغ بنجاح',
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.blueLight,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: AppColors.blue.withValues(alpha: 0.2)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'كيف يمكننا مساعدتك؟',
+                          style: GoogleFonts.cairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.blue,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'لأي استفسار أو اقتراح أو ملاحظة، راسل فريق UNIWAY على البريد الإلكتروني أو اتصل بنا على الرقم التالي.',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            height: 1.7,
+                            color: AppColors.textSub,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _SupportContactCard(
+                    icon: Icons.email_outlined,
+                    title: 'البريد الإلكتروني',
+                    value: _supportEmail,
+                    actionLabel: 'إرسال بريد إلكتروني',
+                    onTap: () => _openContact(
+                      context,
+                      Uri(
+                        scheme: 'mailto',
+                        path: _supportEmail,
+                        queryParameters: {
+                          'subject': 'التواصل مع دعم UNIWAY',
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SupportContactCard(
+                    icon: Icons.call_outlined,
+                    title: 'رقم الهاتف',
+                    value: _supportPhone,
+                    actionLabel: 'اتصال',
+                    onTap: () => _openContact(
+                      context,
+                      Uri(scheme: 'tel', path: _supportPhone),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'يسعدنا استقبال رسائلكم ومساعدتكم، وسيرد فريق الدعم في أقرب وقت ممكن.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      height: 1.6,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SupportContactCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  final String actionLabel;
+  final VoidCallback onTap;
+
+  const _SupportContactCard({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.actionLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.blueLight,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: AppColors.blue, size: 21),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    SelectableText(
+                      value,
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onTap,
+              icon: Icon(icon, size: 18),
+              label: Text(
+                actionLabel,
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.blue,
+                side: const BorderSide(color: AppColors.blue),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// تقييم التطبيق بالنجوم مع تعليق اختياري.
+class AppRatingScreen extends StatefulWidget {
+  final VoidCallback onBack;
+  const AppRatingScreen({super.key, required this.onBack});
+
+  @override
+  State<AppRatingScreen> createState() => _AppRatingScreenState();
+}
+
+class _AppRatingScreenState extends State<AppRatingScreen> {
+  final _commentController = TextEditingController();
+  int _rating = 0;
+  bool _submitted = false;
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.bg,
+      child: SafeArea(
+        child: Column(
+          children: [
+            BackHeader(
+              title: 'تقييم التطبيق',
+              sub: 'شاركنا رأيك في UNIWAY',
+              onBack: widget.onBack,
+            ),
+            Expanded(
+              child: _submitted
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AppIcon('checkCircle',
+                                size: 52, color: AppColors.success),
+                            const SizedBox(height: 14),
+                            Text(
+                              'شكرًا على تقييمك للتطبيق',
                               style: GoogleFonts.cairo(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.text)),
-                          const SizedBox(height: 6),
-                          Text('رقم المتابعة: SUP-2025-184',
-                              style: GoogleFonts.cairo(
-                                  fontSize: 12, color: AppColors.textMuted)),
-                        ]),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.text,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            PrimaryButton(
+                              label: 'العودة إلى حسابي',
+                              onPressed: widget.onBack,
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      padding: const EdgeInsets.all(16),
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(16),
-                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                              color: AppColors.card,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border)),
+                            color: AppColors.card,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.border),
+                          ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('نوع المشكلة',
-                                  style: GoogleFonts.cairo(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textSub)),
-                              const SizedBox(height: 6),
-                              Container(
-                                width: double.infinity,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                decoration: BoxDecoration(
-                                    color: AppColors.bg,
+                              Text(
+                                'ما رأيك في التطبيق؟',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(5, (index) {
+                                  final star = index + 1;
+                                  return IconButton(
+                                    tooltip: 'التقييم $star من 5',
+                                    onPressed: () =>
+                                        setState(() => _rating = star),
+                                    icon: Icon(
+                                      star <= _rating
+                                          ? Icons.star_rounded
+                                          : Icons.star_outline_rounded,
+                                      color: AppColors.warning,
+                                      size: 36,
+                                    ),
+                                  );
+                                }),
+                              ),
+                              Text(
+                                _rating == 0
+                                    ? 'اختر عدد النجوم'
+                                    : 'تقييمك: $_rating من 5',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  color: AppColors.textSub,
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              TextField(
+                                controller: _commentController,
+                                maxLines: 4,
+                                maxLength: 300,
+                                textAlign: TextAlign.right,
+                                style: GoogleFonts.cairo(
+                                    fontSize: 13, color: AppColors.text),
+                                decoration: InputDecoration(
+                                  labelText: 'تعليق (اختياري)',
+                                  hintText: 'اكتب ملاحظتك عن التطبيق',
+                                  labelStyle: GoogleFonts.cairo(
+                                      fontSize: 12, color: AppColors.textSub),
+                                  hintStyle: GoogleFonts.cairo(
+                                      fontSize: 11, color: AppColors.textMuted),
+                                  filled: true,
+                                  fillColor: AppColors.bg,
+                                  border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
-                                    border:
-                                        Border.all(color: AppColors.border)),
-                                child: DropdownButton<String>(
-                                  value: _type,
-                                  isExpanded: true,
-                                  underline: const SizedBox(),
-                                  items: [
-                                    'إدارية',
-                                    'أكاديمية',
-                                    'تقنية',
-                                    'اقتراح أو ملاحظة'
-                                  ]
-                                      .map((o) => DropdownMenuItem(
-                                          value: o,
-                                          child: Text(o,
-                                              style: GoogleFonts.cairo(
-                                                  fontSize: 12))))
-                                      .toList(),
-                                  onChanged: (v) => setState(() => _type = v!),
+                                    borderSide: BorderSide(
+                                        color: AppColors.border),
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              Text('وصف المشكلة',
-                                  style: GoogleFonts.cairo(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textSub)),
-                              const SizedBox(height: 6),
-                              TextField(
-                                maxLines: 5,
-                                textAlign: TextAlign.right,
-                                style: GoogleFonts.cairo(fontSize: 13),
-                                decoration: InputDecoration(
-                                    hintText:
-                                        'اشرح المشكلة بوضوح، وأضف رقم الطلب إن وجد...',
-                                    hintStyle: GoogleFonts.cairo(
-                                        fontSize: 11,
-                                        color: AppColors.textMuted),
-                                    filled: true,
-                                    fillColor: AppColors.bg,
-                                    border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(
-                                            color: AppColors.border))),
+                              PrimaryButton(
+                                label: 'إرسال التقييم',
+                                onPressed: _rating == 0
+                                    ? null
+                                    : () => setState(() => _submitted = true),
                               ),
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.all(18),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                              color: AppColors.card,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                  color: AppColors.border, width: 2)),
-                          child: Column(children: [
-                            const AppIcon('upload',
-                                size: 24,
-                                strokeWidth: 1.8,
-                                color: AppColors.textMuted),
-                            const SizedBox(height: 6),
-                            Text('إرفاق صورة أو مستند داعم',
-                                style: GoogleFonts.cairo(
-                                    fontSize: 12, color: AppColors.textSub)),
-                          ]),
-                        ),
-                        PrimaryButton(
-                            label: 'إرسال البلاغ',
-                            onPressed: () => setState(() => _sent = true)),
                       ],
                     ),
             ),

@@ -140,7 +140,7 @@ class _StudentRequestTypesScreenState extends State<StudentRequestTypesScreen> {
                 onBack: widget.onBack),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                   color: AppColors.white,
                   border: Border(bottom: BorderSide(color: AppColors.border))),
               child: Container(
@@ -150,7 +150,7 @@ class _StudentRequestTypesScreenState extends State<StudentRequestTypesScreen> {
                     border: Border.all(color: AppColors.border)),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(children: [
-                  const AppIcon('search',
+                  AppIcon('search',
                       size: 17, strokeWidth: 2, color: AppColors.textMuted),
                   const SizedBox(width: 8),
                   Expanded(
@@ -240,7 +240,7 @@ class _StudentRequestTypesScreenState extends State<StudentRequestTypesScreen> {
                                     ],
                                   ),
                                 ),
-                                const AppIcon('chevronLeft',
+                                AppIcon('chevronLeft',
                                     size: 15,
                                     strokeWidth: 2,
                                     color: AppColors.textMuted),
@@ -262,7 +262,7 @@ class _StudentRequestTypesScreenState extends State<StudentRequestTypesScreen> {
 class StudentRequestRequirementsScreen extends StatefulWidget {
   final StudentRequestType request;
   final VoidCallback onBack;
-  final VoidCallback onSubmitted;
+  final ValueChanged<Map<String, List<String>>> onSubmitted;
   const StudentRequestRequirementsScreen(
       {super.key,
       required this.request,
@@ -321,6 +321,17 @@ class _StudentRequestRequirementsScreenState
     });
   }
 
+  void _submit() {
+    final uploadedFiles = <String, List<String>>{};
+    for (final entry in widget.request.items.asMap().entries) {
+      final files = _files[entry.key];
+      if (files != null && files.isNotEmpty) {
+        uploadedFiles[entry.value.id] = List.unmodifiable(files);
+      }
+    }
+    widget.onSubmitted(Map.unmodifiable(uploadedFiles));
+  }
+
   @override
   Widget build(BuildContext context) {
     final reqs = widget.request.items;
@@ -340,7 +351,7 @@ class _StudentRequestRequirementsScreenState
                 if (!_stepsOnly)
                   Container(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                         color: AppColors.white,
                         border: Border(
                             bottom: BorderSide(color: AppColors.border))),
@@ -422,7 +433,7 @@ class _StudentRequestRequirementsScreenState
                                 Container(
                                   width: 28,
                                   height: 28,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                       color: AppColors.blue,
                                       shape: BoxShape.circle),
                                   alignment: Alignment.center,
@@ -681,7 +692,7 @@ class _StudentRequestRequirementsScreenState
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 10),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                         color: AppColors.white,
                         border:
                             Border(top: BorderSide(color: AppColors.border))),
@@ -700,7 +711,7 @@ class _StudentRequestRequirementsScreenState
                     'سيتم إرسال المستندات إلى شئون الطلاب للمراجعة، ويمكنك متابعة الحالة بعد الإرسال.',
                 confirmLabel: 'إرسال الطلب',
                 onCancel: () => setState(() => _confirm = false),
-                onConfirm: widget.onSubmitted,
+                onConfirm: _submit,
               ),
           ],
         ),
@@ -765,7 +776,7 @@ class _ConfirmBox extends StatelessWidget {
                   onPressed: onCancel,
                   style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.text,
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: AppColors.border),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
@@ -786,8 +797,12 @@ class _ConfirmBox extends StatelessWidget {
 class StudentRequestSuccessScreen extends StatelessWidget {
   final VoidCallback onTrack;
   final VoidCallback onBack;
+  final String requestId;
   const StudentRequestSuccessScreen(
-      {super.key, required this.onTrack, required this.onBack});
+      {super.key,
+      required this.onTrack,
+      required this.onBack,
+      required this.requestId});
 
   @override
   Widget build(BuildContext context) {
@@ -848,7 +863,7 @@ class StudentRequestSuccessScreen extends StatelessWidget {
                       Text('رقم الطلب',
                           style: GoogleFonts.cairo(
                               fontSize: 10, color: AppColors.textMuted)),
-                      Text('REQ-2025-1052',
+                      Text(requestId,
                           style: GoogleFonts.cairo(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
@@ -881,21 +896,27 @@ class StudentRequestSuccessScreen extends StatelessWidget {
 
 /// تفاصيل طلب شؤون الطلاب: خط زمني، حالة كل مستند، وتواصل مع شؤون الطلاب.
 class StudentRequestDetailScreen extends StatelessWidget {
-  final StudentRequestType request;
+  final StudentRequestSubmission submission;
   final VoidCallback onBack;
   const StudentRequestDetailScreen(
-      {super.key, required this.request, required this.onBack});
+      {super.key, required this.submission, required this.onBack});
 
   @override
   Widget build(BuildContext context) {
     const steps = ['تم إرسال الطلب', 'مراجعة المستندات', 'اعتماد الطلب'];
+    final request = submission.request;
+    final statusColor =
+        submission.status == 'مكتمل' ? AppColors.success : AppColors.warning;
+    final statusBackground = submission.status == 'مكتمل'
+        ? AppColors.successLight
+        : AppColors.warningLight;
     return Container(
       color: AppColors.bg,
       child: SafeArea(
         child: Column(
           children: [
             BackHeader(
-                title: 'تفاصيل الطلب', sub: 'REQ-2025-1052', onBack: onBack),
+                title: 'تفاصيل الطلب', sub: submission.id, onBack: onBack),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -923,17 +944,18 @@ class StudentRequestDetailScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                    color: AppColors.warningLight,
+                                    color: statusBackground,
                                     borderRadius: BorderRadius.circular(20)),
-                                child: Text('قيد المراجعة',
+                                child: Text(submission.status,
                                     style: GoogleFonts.cairo(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.warning)),
+                                        color: statusColor)),
                               ),
                             ]),
                         const SizedBox(height: 8),
-                        Text('رقم الطلب: REQ-2025-1052 · 8 يناير 2025',
+                        Text(
+                            'رقم الطلب: ${submission.id} · ${submission.submittedAt}',
                             style: GoogleFonts.cairo(
                                 fontSize: 11, color: AppColors.textMuted)),
                       ],
@@ -956,7 +978,7 @@ class StudentRequestDetailScreen extends StatelessWidget {
                                 color: AppColors.text)),
                         const SizedBox(height: 12),
                         ...List.generate(steps.length, (i) {
-                          final done = i < 2;
+                          final done = i < submission.progressSteps;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Row(children: [
@@ -1000,16 +1022,8 @@ class StudentRequestDetailScreen extends StatelessWidget {
                     final item = entry.value;
                     final isUpload =
                         item.kind == 'upload' || item.kind == 'payment_proof';
-                    final status = isUpload
-                        ? (entry.key == 1
-                            ? 'مرفوض'
-                            : entry.key == 0
-                                ? 'مقبول'
-                                : 'قيد المراجعة')
-                        : null;
-                    final reason = entry.key == 1
-                        ? 'الصورة غير واضحة، يرجى رفع المستند مرة أخرى.'
-                        : '';
+                    final files =
+                        submission.uploadedFiles[item.id] ?? const <String>[];
                     return Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(
@@ -1017,10 +1031,7 @@ class StudentRequestDetailScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: AppColors.card,
                           borderRadius: BorderRadius.circular(13),
-                          border: Border.all(
-                              color: status == 'مرفوض'
-                                  ? AppColors.danger.withValues(alpha: 0.35)
-                                  : AppColors.border)),
+                          border: Border.all(color: AppColors.border)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1038,22 +1049,21 @@ class StudentRequestDetailScreen extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 9, vertical: 3),
                                   decoration: BoxDecoration(
-                                    color: status == 'مقبول'
-                                        ? AppColors.successLight
-                                        : status == 'مرفوض'
-                                            ? AppColors.dangerLight
-                                            : AppColors.warningLight,
+                                    color: files.isEmpty
+                                        ? AppColors.blueLight
+                                        : AppColors.successLight,
                                     borderRadius: BorderRadius.circular(20),
                                   ),
-                                  child: Text(status!,
+                                  child: Text(
+                                      files.isEmpty
+                                          ? 'مستند مطلوب'
+                                          : 'تم الإرفاق',
                                       style: GoogleFonts.cairo(
                                           fontSize: 9,
                                           fontWeight: FontWeight.w700,
-                                          color: status == 'مقبول'
-                                              ? AppColors.success
-                                              : status == 'مرفوض'
-                                                  ? AppColors.danger
-                                                  : AppColors.warning)),
+                                          color: files.isEmpty
+                                              ? AppColors.blue
+                                              : AppColors.success)),
                                 )
                               else
                                 Container(
@@ -1073,35 +1083,13 @@ class StudentRequestDetailScreen extends StatelessWidget {
                                 ),
                             ],
                           ),
-                          if (reason.isNotEmpty)
+                          if (files.isNotEmpty)
                             Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(reason,
-                                    style: GoogleFonts.cairo(
-                                        fontSize: 10,
-                                        color: AppColors.danger))),
-                          if (status == 'مرفوض')
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  onPressed: () {},
-                                  style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.danger,
-                                      side: const BorderSide(
-                                          color: AppColors.danger),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 8),
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(9))),
-                                  child: Text('إعادة رفع المستند',
-                                      style: GoogleFonts.cairo(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700)),
-                                ),
-                              ),
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text('المرفقات: ${files.join('، ')}',
+                                  style: GoogleFonts.cairo(
+                                      fontSize: 10,
+                                      color: AppColors.textMuted)),
                             ),
                         ],
                       ),

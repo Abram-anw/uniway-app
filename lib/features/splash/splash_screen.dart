@@ -335,7 +335,7 @@ class _GlassProgressBar extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   AppColors.splashSky,
-                  AppColors.white,
+                  Colors.white,
                 ],
               ),
             ),

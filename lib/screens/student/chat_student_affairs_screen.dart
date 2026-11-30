@@ -69,7 +69,7 @@ class _ChatStudentAffairsScreenState extends State<ChatStudentAffairsScreen> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: const BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
+              decoration: BoxDecoration(color: AppColors.white, border: Border(top: BorderSide(color: AppColors.border))),
               child: Row(
                 children: [
                   Expanded(

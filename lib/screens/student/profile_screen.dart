@@ -43,11 +43,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   List<_MenuDef> get _menuItems {
     return [
-      const _MenuDef('file', 'طلباتي السابقة', '3 طلبات نشطة', AppColors.blue, 'student-requests'),
-      const _MenuDef('bell', 'إعدادات الإشعارات', 'تخصيص التنبيهات', AppColors.warning, 'student-settings'),
+      const _MenuDef('file', 'طلباتي السابقة', 'متابعة تفاصيل الطلبات المقدمة', AppColors.blue, 'student-requests'),
+      const _MenuDef('settings', 'تحديث بيانات', 'بيانات الحساب وكلمة المرور ومعلومات التطبيق', AppColors.warning, 'student-settings'),
+      const _MenuDef('settings', 'الإعدادات', 'إشعارات التطبيق ومظهره', AppColors.blueMid, 'app-settings'),
       const _MenuDef('mail', 'التواصل مع الدعم', 'الإبلاغ عن مشكلة أو طلب مساعدة', AppColors.success, 'student-support'),
-      const _MenuDef('star', 'تقييم التطبيق', 'شاركنا رأيك', AppColors.purple, 'student-support'),
-      const _MenuDef('settings', 'الإعدادات', 'الخصوصية والأمان والحساب', AppColors.textSub, 'student-settings'),
+      const _MenuDef('star', 'تقييم التطبيق', 'شاركنا رأيك عن التطبيق', AppColors.purple, 'student-rating'),
     ];
   }
 
@@ -167,12 +167,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         ],
                                       ),
                                     ),
-                                    const AppIcon('chevronLeft', size: 14, color: AppColors.textMuted),
+                                    AppIcon('chevronLeft', size: 14, color: AppColors.textMuted),
                                   ],
                                 ),
                               ),
                             ),
-                            if (i < menuItems.length - 1) const Divider(height: 1, color: AppColors.border, indent: 64),
+                            if (i < menuItems.length - 1) Divider(height: 1, color: AppColors.border, indent: 64),
                           ],
                         );
                       }),
@@ -203,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: () => setState(() => _confirmLogout = false),
-                                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.textSub, side: const BorderSide(color: AppColors.border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.textSub, side: BorderSide(color: AppColors.border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                                   child: Text('إلغاء', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w700)),
                                 ),
                               ),

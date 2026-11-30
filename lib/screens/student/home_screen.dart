@@ -3,13 +3,15 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_icon.dart';
 import '../../models/mock_data.dart';
-import '../../models/procedure.dart';
 
 class HomeScreen extends StatelessWidget {
   final ValueChanged<String> onNav;
-  final ValueChanged<Procedure> onSelectProc;
-  const HomeScreen(
-      {super.key, required this.onNav, required this.onSelectProc});
+  final bool notificationsEnabled;
+  const HomeScreen({
+    super.key,
+    required this.onNav,
+    this.notificationsEnabled = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -84,16 +86,19 @@ class HomeScreen extends StatelessWidget {
                               size: 18, color: Colors.white, strokeWidth: 1.7),
                         ),
                       ),
-                      Positioned(
-                        top: -2,
-                        right: -1,
-                        child: Container(
+                      if (notificationsEnabled)
+                        Positioned(
+                          top: -2,
+                          right: -1,
+                          child: Container(
                             width: 7,
                             height: 7,
                             decoration: const BoxDecoration(
-                                color: AppColors.danger,
-                                shape: BoxShape.circle)),
-                      ),
+                              color: AppColors.danger,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -120,7 +125,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const AppIcon('search',
+                  AppIcon('search',
                       size: 16, color: AppColors.textMuted, strokeWidth: 1.7),
                 ],
               ),
@@ -283,7 +288,7 @@ class HomeScreen extends StatelessWidget {
                                         fontSize: 8.5,
                                         color: AppColors.textMuted)),
                                 const SizedBox(width: 4),
-                                const AppIcon('calendar',
+                                AppIcon('calendar',
                                     size: 11,
                                     color: AppColors.textMuted,
                                     strokeWidth: 1.5),
@@ -324,14 +329,14 @@ class HomeScreen extends StatelessWidget {
         'التظلم من\nالدرجة',
         AppColors.danger,
         AppColors.dangerLight,
-        'grades'
+        'quick-appeal'
       ),
       (
         'award',
         'طلب شهادة',
         AppColors.success,
         AppColors.successLight,
-        'documents'
+        'quick-graduation'
       ),
     ];
     return Padding(

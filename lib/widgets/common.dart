@@ -17,7 +17,7 @@ class BackHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -152,7 +152,7 @@ class RowItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
         decoration: BoxDecoration(
-          border: divider ? const Border(bottom: BorderSide(color: AppColors.border)) : null,
+          border: divider ? Border(bottom: BorderSide(color: AppColors.border)) : null,
         ),
         child: Row(
           children: [
@@ -184,7 +184,7 @@ class RowItem extends StatelessWidget {
                 child: Text(badge!, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w700, color: badgeColor ?? AppColors.blue)),
               )
             else
-              const AppIcon('chevronLeft', size: 16, color: AppColors.textMuted),
+              AppIcon('chevronLeft', size: 16, color: AppColors.textMuted),
           ],
         ),
       ),
@@ -320,7 +320,7 @@ class SecondaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.blue,
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Text(label, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -377,8 +377,8 @@ class LabeledField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.bg,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.blue)),
           ),
         ),

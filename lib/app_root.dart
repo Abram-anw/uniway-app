@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_icon.dart';
 import 'widgets/bottom_nav.dart';
-import 'models/procedure.dart';
 import 'models/student_request.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -13,8 +12,6 @@ import 'screens/student/assistant_screen.dart';
 import 'screens/student/chatboot_screen.dart';
 import 'screens/student/reminders_screen.dart';
 import 'screens/student/profile_screen.dart';
-import 'screens/student/procedure_detail_screen.dart';
-import 'screens/student/campus_map_screen.dart';
 import 'screens/student/courses_screen.dart';
 import 'screens/student/grades_screen.dart';
 import 'screens/student/documents_screen.dart';
@@ -27,7 +24,18 @@ import 'screens/high_school/hs_flow.dart';
 import 'features/splash/splash_screen.dart';
 
 class AppRoot extends StatefulWidget {
-  const AppRoot({super.key});
+  final bool notificationsEnabled;
+  final bool darkModeEnabled;
+  final Future<void> Function(bool enabled) onNotificationsChanged;
+  final Future<void> Function(bool enabled) onDarkModeChanged;
+
+  const AppRoot({
+    super.key,
+    required this.notificationsEnabled,
+    required this.darkModeEnabled,
+    required this.onNotificationsChanged,
+    required this.onDarkModeChanged,
+  });
 
   @override
   State<AppRoot> createState() => _AppRootState();
@@ -38,44 +46,61 @@ class _AppRootState extends State<AppRoot> {
   bool _preferencesLoaded = false;
   String _initialScreen = 'onboarding';
   static const _onboardingCompleteKey = 'uniway_onboarding_complete';
-  Procedure? _selectedProc;
   StudentRequestType _selectedStudentRequest = studentRequestTypes.first;
+  StudentRequestSubmission? _selectedStudentSubmission;
+  String _requestDetailBack = 'student-affairs-portal';
+  final List<StudentRequestSubmission> _studentRequests = [
+    StudentRequestSubmission(
+      request: studentRequestTypes
+          .firstWhere((request) => request.id == 'status-certificate'),
+      id: 'REQ-1048',
+      submittedAt: '5 يناير 2025',
+      status: 'قيد المراجعة',
+      progressSteps: 2,
+    ),
+    StudentRequestSubmission(
+      request: studentRequestTypes
+          .firstWhere((request) => request.id == 'graduation'),
+      id: 'DOC-9921',
+      submittedAt: '2 يناير 2025',
+      status: 'مكتمل',
+      progressSteps: 4,
+    ),
+  ];
   String _selectedLectureCourse = 'CS401';
   String _selectedDoctor = 'د. سارة القحطاني';
   String _trackNationalId = '';
   String _trackApplicationNumber = '';
   String _trackBack = 'hs-entry';
-  String _backTo = 'search';
   String _graduationBack = 'documents';
   String _studentEmail = 'ahmad.alomari@university.edu';
   String _studentPhone = '+966 50 123 4567';
-  final List<GradeAppeal> _appeals = [
-    GradeAppeal(
-      trackingNumber: 'TZ-2026-1042',
-      courseName: 'الإحصاء والاحتمالات',
-      courseCode: 'MATH301',
-      examType: 'الاختبار النهائي',
-      currentGrade: 'A- (89)',
-      reason: 'خطأ في التصحيح',
-      details: 'لم تحتسب درجتان في السؤال الثالث حسب نموذج الإجابة.',
-      status: 'قيد المراجعة',
-      submittedAt: '12 أكتوبر 2026',
-    ),
-    GradeAppeal(
-      trackingNumber: 'TZ-2026-0987',
-      courseName: 'شبكات الحاسب المتقدمة',
-      courseCode: 'CS415',
-      examType: 'اختبار منتصف الفصل',
-      currentGrade: 'B+ (87)',
-      reason: 'عدم احتساب واجب',
-      details: 'تم تسليم الواجب في الموعد المحدد ولم تظهر درجته.',
-      status: 'تم القبول',
-      submittedAt: '28 سبتمبر 2026',
-    ),
-  ];
-  GradeAppeal? _selectedAppeal;
+  String _requestRequirementsBack = 'student-request-types';
 
   void _go(String screen) => setState(() => _screen = screen);
+
+  void _openStudentRequestById(String requestId, {required String back}) {
+    final request =
+        studentRequestTypes.firstWhere((request) => request.id == requestId);
+    setState(() {
+      _selectedStudentRequest = request;
+      _requestRequirementsBack = back;
+      _screen = 'student-request-requirements';
+    });
+  }
+
+  void _navigateFromHome(String destination) {
+    if (destination == 'quick-appeal') {
+      _openStudentRequestById('grade-appeal-request', back: 'home');
+    } else if (destination == 'quick-graduation') {
+      setState(() {
+        _graduationBack = 'home';
+        _screen = 'graduation';
+      });
+    } else {
+      _go(destination);
+    }
+  }
 
   @override
   void initState() {
@@ -108,14 +133,6 @@ class _AppRootState extends State<AppRoot> {
     _go('login');
   }
 
-  void _openProc(Procedure procedure, {String from = 'search'}) {
-    setState(() {
-      _selectedProc = procedure;
-      _backTo = from;
-      _screen = 'detail';
-    });
-  }
-
   static const _authScreens = [
     'onboarding',
     'login',
@@ -128,28 +145,25 @@ class _AppRootState extends State<AppRoot> {
 
   static const _noTabScreens = [
     ..._authScreens,
-    'detail',
-    'map',
     'course-withdraw',
     'grade-detail',
-    'appeal',
     'graduation',
     'lecture-course',
     'doctor-chat-list',
     'chat-doctor',
     'student-settings',
+    'app-settings',
     'account-data',
     'change-password',
     'about-app',
     'privacy-policy',
     'student-support',
+    'student-rating',
     'student-requests',
     'student-request-types',
     'student-request-requirements',
     'student-request-success',
     'student-request-detail',
-    'appeal-success',
-    'appeal-track',
     'chatboot',
   ];
 
@@ -158,7 +172,11 @@ class _AppRootState extends State<AppRoot> {
   Widget? _renderTabBar() {
     if (!_showTabs) return null;
     return RoleBottomNav(
-        tabs: RoleBottomNav.studentTabs, active: _screen, onChange: _go);
+      tabs: RoleBottomNav.studentTabs,
+      active: _screen,
+      onChange: _go,
+      showNotifDot: widget.notificationsEnabled,
+    );
   }
 
   Widget _renderScreen() {
@@ -170,10 +188,22 @@ class _AppRootState extends State<AppRoot> {
             onLogin: () => _go('home'), onHighSchool: () => _go('hs-entry'));
       case 'home':
         return HomeScreen(
-            onNav: _go,
-            onSelectProc: (procedure) => _openProc(procedure, from: 'home'));
+          onNav: _navigateFromHome,
+          notificationsEnabled: widget.notificationsEnabled,
+        );
       case 'search':
-        return SearchScreen(onSelectProc: (procedure) => _openProc(procedure));
+        return SearchScreen(
+          onSelectRequest: (request) {
+            if (request.id == 'graduation') {
+              setState(() {
+                _graduationBack = 'search';
+                _screen = 'graduation';
+              });
+            } else {
+              _openStudentRequestById(request.id, back: 'search');
+            }
+          },
+        );
       case 'assistant':
         return const AssistantScreen();
       case 'chatboot':
@@ -182,59 +212,47 @@ class _AppRootState extends State<AppRoot> {
         return const RemindersScreen();
       case 'profile':
         return ProfileScreen(onNav: _go, onLogout: () => _go('login'));
-      case 'detail':
-        return _selectedProc == null
-            ? const SizedBox()
-            : ProcedureDetailScreen(
-                proc: _selectedProc!,
-                onBack: () => _go(_backTo),
-                onMap: () => _go('map'));
-      case 'map':
-        return _selectedProc == null
-            ? const SizedBox()
-            : CampusMapScreen(
-                proc: _selectedProc!, onBack: () => _go('detail'));
       case 'courses':
         return CoursesScreen(onNav: _go);
       case 'course-withdraw':
         return CourseWithdrawScreen(onBack: () => _go('courses'));
       case 'grades':
         return GradesScreen(
-          onNav: _go,
-          appeals: _appeals,
-          onTrackAppeal: (appeal) {
-            setState(() => _selectedAppeal = appeal);
-            _go('appeal-track');
+          onNav: (screen) {
+            if (screen == 'grade-appeal-request') {
+              _openStudentRequestById('grade-appeal-request', back: 'grades');
+            } else {
+              _go(screen);
+            }
           },
         );
       case 'grade-detail':
-        return GradeDetailScreen(onNav: _go, onBack: () => _go('grades'));
-      case 'appeal':
-        return AppealScreen(
-          onBack: () => _go('grade-detail'),
-          onSubmitted: (appeal) {
-            setState(() {
-              _appeals.insert(0, appeal);
-              _selectedAppeal = appeal;
-            });
-            _go('appeal-success');
+        return GradeDetailScreen(
+          onNav: (screen) {
+            if (screen == 'grade-appeal-request') {
+              _openStudentRequestById(
+                'grade-appeal-request',
+                back: 'grade-detail',
+              );
+            } else {
+              _go(screen);
+            }
+          },
+          onBack: () => _go('grades'),
+        );
+      case 'documents':
+        return DocumentsScreen(
+          onNav: (destination) {
+            if (destination == 'grade-appeal-request') {
+              _openStudentRequestById(
+                'grade-appeal-request',
+                back: 'documents',
+              );
+            } else {
+              _go(destination);
+            }
           },
         );
-      case 'appeal-success':
-        return AppealSuccessScreen(
-          appeal: _selectedAppeal!,
-          onTrack: () => _go('appeal-track'),
-          onBackToGrades: () => _go('grades'),
-        );
-      case 'appeal-track':
-        return _selectedAppeal == null
-            ? const SizedBox()
-            : AppealTrackingScreen(
-                appeal: _selectedAppeal!,
-                onBack: () => _go('grades'),
-              );
-      case 'documents':
-        return DocumentsScreen(onNav: _go);
       case 'graduation':
         return GraduationScreen(onBack: () => _go(_graduationBack));
       case 'lectures':
@@ -268,6 +286,14 @@ class _AppRootState extends State<AppRoot> {
           onBack: () => _go('profile'),
           onNavigate: _go,
         );
+      case 'app-settings':
+        return AppSettingsScreen(
+          onBack: () => _go('profile'),
+          notificationsEnabled: widget.notificationsEnabled,
+          darkModeEnabled: widget.darkModeEnabled,
+          onNotificationsChanged: widget.onNotificationsChanged,
+          onDarkModeChanged: widget.onDarkModeChanged,
+        );
       case 'account-data':
         return AccountDataScreen(
           onBack: () => _go('student-settings'),
@@ -292,35 +318,73 @@ class _AppRootState extends State<AppRoot> {
         return PrivacyPolicyScreen(onBack: () => _go('about-app'));
       case 'student-support':
         return SupportScreen(onBack: () => _go('profile'));
+      case 'student-rating':
+        return AppRatingScreen(onBack: () => _go('profile'));
       case 'student-requests':
-        return StudentRequestsScreen(onBack: () => _go('profile'));
+        return StudentRequestsScreen(
+          onBack: () => _go('profile'),
+          submissions: _studentRequests,
+          onSelect: (submission) {
+            setState(() {
+              _selectedStudentSubmission = submission;
+              _requestDetailBack = 'student-requests';
+            });
+            _go('student-request-detail');
+          },
+        );
       case 'student-request-types':
         return StudentRequestTypesScreen(
           onBack: () => _go('student-affairs-portal'),
           onSelect: (request) {
             if (request.id == 'graduation') {
-              setState(() => _graduationBack = 'student-request-types');
-              _go('graduation');
+              setState(() {
+                _graduationBack = 'student-request-types';
+                _screen = 'graduation';
+              });
               return;
             }
-            setState(() => _selectedStudentRequest = request);
-            _go('student-request-requirements');
+            setState(() {
+              _selectedStudentRequest = request;
+              _requestRequirementsBack = 'student-request-types';
+              _screen = 'student-request-requirements';
+            });
           },
         );
       case 'student-request-requirements':
         return StudentRequestRequirementsScreen(
           request: _selectedStudentRequest,
-          onBack: () => _go('student-request-types'),
-          onSubmitted: () => _go('student-request-success'),
+          onBack: () => _go(_requestRequirementsBack),
+          onSubmitted: (uploadedFiles) {
+            final now = DateTime.now();
+            final submission = StudentRequestSubmission(
+              request: _selectedStudentRequest,
+              id: 'REQ-${now.year}-${(now.millisecondsSinceEpoch % 1000000).toString().padLeft(6, '0')}',
+              submittedAt:
+                  '${now.day}/${now.month.toString().padLeft(2, '0')}/${now.year}',
+              status: 'قيد المراجعة',
+              progressSteps: 1,
+              uploadedFiles: uploadedFiles,
+            );
+            setState(() {
+              _studentRequests.insert(0, submission);
+              _selectedStudentSubmission = submission;
+              _requestDetailBack = 'student-affairs-portal';
+              _screen = 'student-request-success';
+            });
+          },
         );
       case 'student-request-success':
         return StudentRequestSuccessScreen(
             onTrack: () => _go('student-request-detail'),
-            onBack: () => _go('student-affairs-portal'));
+            onBack: () => _go('student-affairs-portal'),
+            requestId: _selectedStudentSubmission!.id);
       case 'student-request-detail':
-        return StudentRequestDetailScreen(
-            request: _selectedStudentRequest,
-            onBack: () => _go('student-affairs-portal'));
+        return _selectedStudentSubmission == null
+            ? const SizedBox()
+            : StudentRequestDetailScreen(
+                submission: _selectedStudentSubmission!,
+                onBack: () => _go(_requestDetailBack),
+              );
       case 'hs-entry':
         return HSApplicantEntryScreen(
           onBack: () => _go('login'),

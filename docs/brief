@@ -1,0 +1,249 @@
+# UNIWAY — Project Brief
+
+## 1. Project identity
+
+**UNIWAY** is a Flutter application prototype for navigating university services. Its Arabic product description is “The Smart University Services Guide.” The project is intended to bring common student-facing academic and administrative information, request guidance, and application tracking into one mobile-style experience.
+
+The current source code is a university-services app, not an AI study or course-material summarization product. Some existing documentation in this repository describes an “AI Study App,” Firebase authentication, PDF summarization, and AI-generated quizzes. Those descriptions do not match the current implementation and should not be treated as evidence that those features exist.
+
+## 2. Product goals and audience
+
+The prototype focuses on two user journeys:
+
+1. **Currently enrolled students** can browse sample academic information, find administrative procedures, and follow guided request flows.
+2. **Prospective students coming from high school** can complete a mock admission application and view a mock application status.
+
+The code also acknowledges staff account categories such as doctor, student affairs, and administrator in the login screen, but explicitly directs those accounts to a web dashboard. Staff dashboards and staff workflows are not implemented in this Flutter app.
+
+The central product goal is to make university procedures easier to discover and understand by showing required documents, physical steps, deadlines, and request progress in one place. The application is currently a front-end demonstration: its academic records, deadlines, messages, notifications, and most request outcomes are sample data rather than live university records.
+
+## 3. Current implementation status
+
+The repository contains a substantial, navigable Flutter UI prototype with local state and demonstration flows. It does **not** currently contain a connected university backend, production authentication, a database, cloud document storage, AI service integration, or a real notification delivery system.
+
+When describing or extending the project, distinguish carefully between:
+
+- **Implemented UI and local behavior:** screen navigation, form validation, sample lists, local state changes, confirmation dialogs, sample request tracking, and persistent app preferences.
+- **Demonstration behavior:** simulated login, fake file names and upload progress, canned chat replies, predefined application states, sample grades/courses, and locally generated request IDs.
+- **Not implemented as a live service:** authoritative student records, real account verification, submission to university staff, persisted request history in a backend, actual document upload/storage, live messaging, AI responses, push notifications, and university-system synchronization.
+
+Do not present the prototype’s sample information as real or authoritative university data.
+
+## 4. Main user flows
+
+### 4.1 Launch and onboarding
+
+1. `main.dart` starts the `UniwayApp` Flutter application.
+2. The app displays a custom UNIWAY splash screen while it reads local preferences.
+3. On first use, the user sees a three-page onboarding flow about unified university services, deadlines, and the assistant.
+4. Completing or skipping onboarding stores `uniway_onboarding_complete` in `SharedPreferences`.
+5. Later launches proceed to the login screen.
+
+### 4.2 Enrolled-student login
+
+The login screen asks for a university ID and password and includes a demo-account helper. Current behavior is local simulation, not authentication:
+
+- Any all-digit ID with the password `123456` passes the local check and opens the student home screen after a short delay.
+- IDs beginning with `DR`, `SA`, or `AD` followed by digits receive a message that staff accounts belong on the web dashboard.
+- Other inputs show a local validation error.
+- The “remember me” and “forgot password” controls are UI only; they do not implement a real remembered session or password recovery.
+
+The high-school applicant entry point is available separately from the login screen.
+
+### 4.3 Student home and navigation
+
+The home screen contains:
+
+- A sample student greeting and a shortcut to notifications.
+- Search entry for procedures and announcements.
+- Service categories for courses, grades, documents, lectures, student affairs, and notifications.
+- Sample deadlines with urgency labels.
+- Quick actions for doctor conversations, grade appeals, and graduation requests.
+- A floating action button that opens the canned UNIWAY Assistant chat.
+
+The student bottom navigation has five tabs: Home, Courses, Documents, Notifications, and Profile. Several detail, onboarding, request, chat, and settings screens intentionally hide this bar. Navigation is implemented centrally in `app_root.dart` using a screen-name switch and callbacks, rather than a named-route or routing package.
+
+### 4.4 Discovering and submitting student-affairs requests
+
+The student-affairs portal offers a request-type list and a sample “My requests” list. Students can search request types, inspect requirements, and follow a local submission flow.
+
+The request catalogue in `models/student_request.dart` currently includes:
+
+- Military enrollment.
+- Status certificate.
+- Track-change request.
+- Grade appeal.
+- Proof of registration.
+- Success certificate.
+- Metro card.
+- Graduation certificate.
+
+Requirements are modeled as uploads, payment proofs, physical steps, or conditions. The UI displays required items and progress, asks for confirmation, and then adds a `StudentRequestSubmission` to an in-memory list. The resulting success and detail screens show a generated-looking request ID, a status, uploaded-file names, and a progress indicator. This data is not sent to student affairs or persisted in a server.
+
+The grade-appeal flow is modeled as paper steps and does not require file uploads. Graduation has its own screen with a hard-coded eligibility flag and a sample payment-file state.
+
+### 4.5 High-school admission
+
+The high-school flow supports:
+
+- An entry page to start an application or track one.
+- An application form that validates a non-empty name and a 14-digit national ID.
+- A nomination-card section with a sample filename and a confirmation step.
+- A success screen with a fixed sample application number and a copy-to-clipboard action.
+- A tracking form that validates the national ID and application-number format.
+- A result screen with sample statuses such as under review, accepted, rejected, or additional information required.
+
+Submission, file selection/upload, and status lookup are simulated locally. For example, application outcomes are selected from the application number’s ending digits; there is no real admission service behind the flow.
+
+### 4.6 Academic and student services
+
+- **Courses:** shows sample enrolled courses and a registration tab with search, level filtering, seat counts, prerequisites, eligibility messaging, selected-credit totals, an 18-credit cap, confirmation, and a sample registration success state. A separate withdrawal screen demonstrates withdrawal timing and confirmation. No registration or withdrawal is sent to a university system.
+- **Grades:** shows sample cumulative statistics and semester/course grades. A detail view displays a sample assessment breakdown and links into the grade-appeal flow.
+- **Documents:** lists the university document/request categories. Graduation and grade appeal have connected navigation into their flows; other catalogue items are primarily informational entry rows.
+- **Lectures:** lists sample courses and lecture-file metadata, with title filtering on a course’s lecture list. The displayed PDFs and slide decks are metadata only; the app does not download or open real course files.
+- **Search:** filters the local student-request catalogue and home-deadline announcements by Arabic text and department category. Matching request rows open a request flow; announcements are informational.
+- **Reminders:** displays a fixed sample set of deadlines and lets the user toggle subscriptions in screen-local state. It does not schedule local or push notifications, and those toggles are not persisted.
+- **Notifications:** displays a fixed sample notification list covering deadlines, grades, lectures, announcements, and documents. The list is not populated by a notification service.
+- **Profile:** presents sample student details and links to previous requests, account/data settings, app settings, support, rating, and logout confirmation.
+- **Doctor chat:** offers a sample list of course instructors and opens a chat UI with seeded messages and canned delayed replies. It is not a real-time communication channel.
+- **Student-affairs chat UI:** a separate local chat screen exists in `chat_student_affairs_screen.dart`; it is not wired into the central screen switch in `app_root.dart` and should not be described as a currently reachable app flow.
+
+### 4.7 Settings and support
+
+- **App settings:** notification-indicator preference and dark mode are persisted using `SharedPreferences`. The notification setting controls in-app notification dots/indicators; it does not request or deliver operating-system notifications.
+- **Account data:** validates and updates sample email/phone values in the current app session only.
+- **Change password:** performs local form validation and explicitly indicates that a university service connection is required to actually change the password.
+- **About and privacy:** provide in-app descriptive screens. The privacy page labels itself as an explanatory summary and points users to the university’s official policy for authoritative details.
+- **Support:** can invoke the platform’s external email or phone app through `url_launcher`, using the configured contact details in the screen.
+- **App rating:** collects a local star rating and optional comment, then shows a thank-you state. It does not submit the feedback to a server.
+
+## 5. Screens and source organization
+
+The primary implementation is under `lib/`:
+
+- `main.dart` — application entry point, Arabic locale, Material theme, preferences for notification indicators and dark mode.
+- `app_root.dart` — splash/onboarding decision, central screen state, navigation wiring, in-memory request list, and selected request/course/doctor state.
+- `features/splash/splash_screen.dart` — animated branded splash experience.
+- `screens/auth/` — onboarding and student login.
+- `screens/high_school/hs_flow.dart` — prospective-student application, tracking, and status screens.
+- `screens/student/` — student home, search, assistant/chat, reminders, profile, courses, grades, documents, lectures, notifications, requests, settings, and support.
+- `models/mock_data.dart` — sample home categories, onboarding content, deadlines, chat prompts, reminders, courses, and lecture metadata.
+- `models/student_request.dart` — request requirement types, request definitions, and submission model.
+- `theme/app_colors.dart` — brand palette and dynamic neutral colors for light/dark mode.
+- `theme/app_icon.dart` and `theme/app_icon_paths.dart` — custom-painted line icons from path data.
+- `widgets/common.dart`, `widgets/bottom_nav.dart`, and `widgets/glass_container.dart` — shared UI components and navigation elements.
+- `assets/` — the configured app image and UNIWAY logo assets.
+- `test/` — widget tests for onboarding persistence, home quick actions, search, student request requirements, account/settings flows, and related behavior.
+
+`app_root.dart` is the primary navigation integration point. New screens or changed navigation behavior should be wired there and kept consistent with the bottom-navigation visibility rules.
+
+## 6. Architecture and state management
+
+This is a single Flutter client organized mainly by screens, shared widgets, theme helpers, and simple model/data files. There is no separate backend or layered repository/data-source architecture in the current source.
+
+- Flutter widgets build the UI with Material 3.
+- Stateful screens use Flutter `State`/`setState` for local interaction.
+- `app_root.dart` owns cross-screen demo state and navigation.
+- `SharedPreferences` stores onboarding completion, the dark-mode toggle, and the in-app notification-indicator toggle.
+- Most other data is static sample data or ephemeral in-memory state. Restarting the app resets many demo interactions and submitted-request data.
+- `StudentRequestType`, `RequestItem`, and `StudentRequestSubmission` provide the principal typed model for student-affairs request requirements and local submissions.
+
+Do not assume that a success screen means a remote transaction succeeded. In the current prototype, it usually means a local UI state transition completed.
+
+## 7. Technology and dependencies
+
+The project is written in Dart and Flutter. `pubspec.yaml` declares Dart `>=3.3.0 <4.0.0`, package name `smart_university_services`, and version `1.0.0+1`.
+
+Key direct dependencies:
+
+- `flutter` and `flutter_localizations` — UI framework and localization delegates.
+- `google_fonts` — Cairo font styling used across the Arabic interface.
+- `path_drawing` — custom rendering of icon path data.
+- `shared_preferences` — small local preferences.
+- `file_picker` — declared dependency; the current demonstrated application/request upload UI does not use it to pick or upload real files.
+- `url_launcher` — opens external email/phone handlers from the support screen.
+
+The app uses `flutter_test` and `flutter_lints` for development/testing. Launcher icon and native splash generators are also configured in `pubspec.yaml`.
+
+Platform runner/configuration folders exist for Android, iOS, web, Windows, macOS, and Linux. Their presence does not by itself establish that every platform has been fully tested or production-released.
+
+## 8. Localization and visual design
+
+The interface is currently Arabic-first and right-to-left. `main.dart` declares Arabic and English as supported locales but explicitly sets the active locale to Arabic and wraps the app in RTL directionality. Do not assume that a complete English UI or automatic language switch already exists.
+
+The visual system uses:
+
+- UNIWAY blue as the main brand color, with success, warning, danger, and purple accents.
+- Dynamic neutral background, card, border, and text colors for light and dark themes.
+- Cairo typography and Material 3 components.
+- Reusable cards, headers, fields, status badges, confirmation overlays, bottom navigation, and custom line icons.
+- A splash background color of `#031243` and configured UNIWAY logo/image assets.
+
+Keep the Arabic, RTL layout and existing `AppColors` conventions intact unless the task specifically requests a localization or design change.
+
+## 9. Build and run
+
+With Flutter installed and the project dependencies available:
+
+```bash
+flutter pub get
+flutter run
+```
+
+The declared minimum Dart SDK is `3.3.0`; use a Flutter SDK that supplies a compatible Dart SDK. To run the existing widget tests:
+
+```bash
+flutter test
+```
+
+## 10. Tests and verification scope
+
+The test suite currently contains widget-level coverage for:
+
+- Onboarding display, skipping, and persistence across app recreation.
+- Home quick-action navigation callbacks.
+- Search results for requests and announcements.
+- Paper-only grade-appeal requirements.
+- Student request selection and request-detail rendering.
+- Contact-data validation, local save behavior, password validation messaging, privacy/about navigation, app settings callbacks, and rating UI.
+
+These are UI/local-behavior tests. They do not verify a backend, real account authentication, external file uploads, actual notifications, or production integrations.
+
+## 11. Known limitations and cautions
+
+1. **No production authentication:** the login rule is a hard-coded demo check; it must not be used to protect real accounts or data.
+2. **No backend or database:** sample student information, academic data, deadlines, and request status are not authoritative and are generally not persisted.
+3. **No real document upload:** current upload flows show placeholder file names and simulated progress. The presence of `file_picker` in `pubspec.yaml` does not mean the screens use it.
+4. **No live AI:** the assistant uses a fixed response map or a generic canned reply. No AI API is called.
+5. **No real chat:** doctor/student-affairs messages are local sample interactions, not delivered to another user.
+6. **No notification delivery:** reminders and notifications are sample UI. The persisted notification preference controls visible in-app indicators only.
+7. **No university-system synchronization:** course registration, grades, admission, student records, graduation eligibility, and request processing are not connected to official systems.
+8. **Version-label mismatch:** `pubspec.yaml` declares `1.0.0+1`, while the About screen displays `2.4.1`. Treat the manifest version as the build/package version and the screen label as an inconsistent UI string until reconciled.
+9. **Legacy documentation mismatch:** `README.md`, `docs/documentation.md`, `docs/api-notes.md`, and `docs/project-progress.md` include older or generic AI-study/Firebase descriptions. Use the current Dart source and `pubspec.yaml` as the source of truth for present behavior.
+10. **Demo data and privacy:** avoid using the sample identities, contact details, IDs, grades, or application records as real data. A real release needs institution-approved data handling, authentication, authorization, privacy, and secure storage.
+
+## 12. Future integration areas (not current features)
+
+The following are reasonable product-development areas, but they are not implemented by this brief:
+
+- A secure university-approved backend and authenticated student/staff roles.
+- APIs and data models for student profiles, terms, courses, grades, deadlines, announcements, and service requests.
+- Real document selection, validation, secure upload/storage, and server-side request submission.
+- Persistent request status/history and a staff review workflow.
+- Push/local notifications backed by real deadline and request events.
+- Real-time messaging or a university-approved support workflow.
+- Optional AI assistance grounded in approved university procedure content, with clear source attribution and safe handling of student data.
+- Complete English localization and a deliberate language-selection experience if bilingual operation is required.
+- Platform-by-platform build, accessibility, security, and release validation.
+
+Any future integration should clearly separate presentation from data access, avoid embedding credentials or API keys in the Flutter client, validate data on the server, and never describe simulated data or flows as live.
+
+## 13. Guidance for AI tools working on this repository
+
+- Treat this document as a high-level map, then inspect the relevant Dart source before changing behavior.
+- Keep changes scoped to UNIWAY’s university-services use case; do not turn it into an AI-study/PDF summarization app based on the outdated docs.
+- Preserve the Arabic RTL experience, existing theme helpers, and local navigation patterns unless requirements explicitly change them.
+- Identify whether a value is sample data, local UI state, or persisted preferences before relying on it.
+- Do not claim that authentication, uploads, chat, notifications, or admissions are connected to real services unless a verified integration is added.
+- For a new or changed screen, update `app_root.dart`, its route/back behavior, bottom-tab visibility where relevant, and focused widget tests.
+- Keep this brief aligned with implementation changes; update its “Current implementation status,” dependencies, and limitations when integrations become real.

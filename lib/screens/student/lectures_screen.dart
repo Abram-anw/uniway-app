@@ -51,7 +51,7 @@ class LecturesScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const AppIcon('chevronLeft', size: 15, strokeWidth: 2, color: AppColors.textMuted),
+                          AppIcon('chevronLeft', size: 15, strokeWidth: 2, color: AppColors.textMuted),
                         ],
                       ),
                     ),
@@ -114,12 +114,12 @@ class _CourseLecturesScreenState extends State<CourseLecturesScreen> {
             BackHeader(title: 'محاضرات ${course.name}', sub: '${course.code} · ${course.doctor}', onBack: widget.onBack),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: const BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
+              decoration: BoxDecoration(color: AppColors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
               child: Container(
                 decoration: BoxDecoration(color: AppColors.bg, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 child: Row(children: [
-                  const AppIcon('search', size: 15, strokeWidth: 2, color: AppColors.textMuted),
+                  AppIcon('search', size: 15, strokeWidth: 2, color: AppColors.textMuted),
                   const SizedBox(width: 7),
                   Expanded(
                     child: TextField(

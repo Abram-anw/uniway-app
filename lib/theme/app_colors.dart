@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  static bool isDarkMode = false;
+
   static const Color blue = Color(0xFF1F5C8B);
   static const Color blueDark = Color(0xFF174A72);
   static const Color blueMid = Color(0xFF2E72A8);
@@ -26,15 +28,22 @@ class AppColors {
   static const Color purple = Color(0xFF7C3AED);
   static const Color purpleLight = Color(0xFFF3E8FF);
 
-  static const Color bg = Color(0xFFF4F7FA);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFDDE3EC);
+  static Color get bg =>
+      isDarkMode ? const Color(0xFF101820) : const Color(0xFFF4F7FA);
+  static Color get card =>
+      isDarkMode ? const Color(0xFF1B2935) : const Color(0xFFFFFFFF);
+  static Color get border =>
+      isDarkMode ? const Color(0xFF344554) : const Color(0xFFDDE3EC);
 
-  static const Color text = Color(0xFF0D1B2A);
-  static const Color textSub = Color(0xFF4A6278);
-  static const Color textMuted = Color(0xFF8FA3B8);
+  static Color get text =>
+      isDarkMode ? const Color(0xFFE7EEF5) : const Color(0xFF0D1B2A);
+  static Color get textSub =>
+      isDarkMode ? const Color(0xFFB7C7D6) : const Color(0xFF4A6278);
+  static Color get textMuted =>
+      isDarkMode ? const Color(0xFF8DA0B2) : const Color(0xFF8FA3B8);
 
-  static const Color white = Color(0xFFFFFFFF);
+  static Color get white =>
+      isDarkMode ? const Color(0xFF1B2935) : const Color(0xFFFFFFFF);
 
   /// لون بحسب درجة الإلحاح، يطابق منطق UrgencyBadge الأصلي.
   static Color urgencyColor(String urgency) {

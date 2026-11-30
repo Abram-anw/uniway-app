@@ -17,3 +17,4 @@ android/local.properties
 
 # Generated archives
 *.zip
+**/ephemeral/

@@ -35,6 +35,24 @@ class StudentRequestType {
       items.where((item) => item.kind == 'upload' || item.kind == 'payment_proof');
 }
 
+class StudentRequestSubmission {
+  final StudentRequestType request;
+  final String id;
+  final String submittedAt;
+  final String status;
+  final int progressSteps;
+  final Map<String, List<String>> uploadedFiles;
+
+  const StudentRequestSubmission({
+    required this.request,
+    required this.id,
+    required this.submittedAt,
+    required this.status,
+    required this.progressSteps,
+    this.uploadedFiles = const {},
+  });
+}
+
 const bool mockMilitaryEducationPassed = true;
 
 const List<StudentRequestType> studentRequestTypes = [
