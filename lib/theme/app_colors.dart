@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// نفس لوحة الألوان المستخدمة في التصميم الأصلي (ثابت P في الكود الأصلي).
+/// لوحة الألوان الموحّدة لـ UNIWAY مع دعم الوضعين الفاتح والداكن.
 class AppColors {
   AppColors._();
 
@@ -45,7 +45,18 @@ class AppColors {
   static Color get white =>
       isDarkMode ? const Color(0xFF1B2935) : const Color(0xFFFFFFFF);
 
-  /// لون بحسب درجة الإلحاح، يطابق منطق UrgencyBadge الأصلي.
+  // ألوان خلفية ناعمة متكيفة مع الوضع الداكن
+  static Color get softBlue =>
+      isDarkMode ? const Color(0xFF1B344B) : blueLight;
+  static Color get softWarning =>
+      isDarkMode ? const Color(0xFF3B2E16) : const Color(0xFFFFFDF5);
+  static Color get softSuccess =>
+      isDarkMode ? const Color(0xFF153226) : const Color(0xFFF5FFFA);
+  static Color get softDanger =>
+      isDarkMode ? const Color(0xFF3A1E24) : dangerLight;
+  static Color get softPurple =>
+      isDarkMode ? const Color(0xFF2B2145) : purpleLight;
+
   static Color urgencyColor(String urgency) {
     switch (urgency) {
       case 'danger':
@@ -60,11 +71,11 @@ class AppColors {
   static Color urgencyBg(String urgency) {
     switch (urgency) {
       case 'danger':
-        return dangerLight;
+        return isDarkMode ? softDanger : dangerLight;
       case 'warning':
-        return warningLight;
+        return isDarkMode ? softWarning : warningLight;
       default:
-        return successLight;
+        return isDarkMode ? softSuccess : successLight;
     }
   }
 }

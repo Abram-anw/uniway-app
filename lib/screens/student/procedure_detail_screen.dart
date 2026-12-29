@@ -11,7 +11,15 @@ class ProcedureDetailScreen extends StatefulWidget {
   final Procedure proc;
   final VoidCallback onBack;
   final VoidCallback onMap;
-  const ProcedureDetailScreen({super.key, required this.proc, required this.onBack, required this.onMap});
+  final Future<void> Function(Procedure proc)? onRemind;
+
+  const ProcedureDetailScreen({
+    super.key,
+    required this.proc,
+    required this.onBack,
+    required this.onMap,
+    this.onRemind,
+  });
 
   @override
   State<ProcedureDetailScreen> createState() => _ProcedureDetailScreenState();
@@ -26,7 +34,11 @@ class _ProcedureDetailScreenState extends State<ProcedureDetailScreen> {
   Widget build(BuildContext context) {
     final proc = widget.proc;
     final urgColor = proc.deadline?.urgency == 'danger' ? AppColors.danger : AppColors.warning;
-    final urgBg = proc.deadline?.urgency == 'danger' ? AppColors.dangerLight : AppColors.warningLight;
+    final urgBg = proc.deadline?.urgency == 'danger'
+        ? (AppColors.isDarkMode ? AppColors.softDanger : AppColors.dangerLight)
+        : (AppColors.isDarkMode
+            ? AppColors.softWarning
+            : AppColors.warningLight);
 
     return Container(
       color: AppColors.bg,
@@ -340,7 +352,22 @@ class _ProcedureDetailScreenState extends State<ProcedureDetailScreen> {
                 style: GoogleFonts.cairo(fontSize: 12.5, color: AppColors.textSub, height: 1.6),
               ),
               const SizedBox(height: 20),
-              PrimaryButton(label: 'تفعيل التذكير', onPressed: () => Navigator.pop(context)),
+              PrimaryButton(
+                label: 'تفعيل التذكير',
+                onPressed: () async {
+                  await widget.onRemind?.call(proc);
+                  if (!context.mounted) return;
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'تم تفعيل التذكير لـ "${proc.title}".',
+                        style: GoogleFonts.cairo(fontSize: 12),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         );
@@ -366,8 +393,15 @@ class _ReportSheetContent extends StatefulWidget {
 }
 
 class _ReportSheetContentState extends State<_ReportSheetContent> {
+  final _detailsCtrl = TextEditingController();
   bool _sent = false;
   String _selected = _reportTypes.first;
+
+  @override
+  void dispose() {
+    _detailsCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -424,7 +458,12 @@ class _ReportSheetContentState extends State<_ReportSheetContent> {
                 }).toList(),
               ),
               const SizedBox(height: 14),
-              LabeledField(label: 'تفاصيل إضافية (اختياري)', hint: 'اشرح المشكلة بإيجاز...', maxLines: 3),
+              LabeledField(
+                label: 'تفاصيل إضافية (اختياري)',
+                hint: 'اشرح المشكلة بإيجاز...',
+                maxLines: 3,
+                controller: _detailsCtrl,
+              ),
               PrimaryButton(label: 'إرسال البلاغ', onPressed: () => setState(() => _sent = true)),
             ],
           ],

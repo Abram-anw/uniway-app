@@ -1,81 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'app_root.dart';
+import 'core/app_constants.dart';
+import 'state/app_state_controller.dart';
 import 'theme/app_colors.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const UniwayApp());
 }
 
 class UniwayApp extends StatefulWidget {
-  const UniwayApp({super.key});
+  final AppStateController? controller;
+  const UniwayApp({super.key, this.controller});
 
   @override
   State<UniwayApp> createState() => _UniwayAppState();
 }
 
 class _UniwayAppState extends State<UniwayApp> {
-  static const _notificationsEnabledKey = 'uniway_notifications_enabled';
-  static const _darkModeEnabledKey = 'uniway_dark_mode_enabled';
-
-  bool _notificationsEnabled = true;
-  bool _darkModeEnabled = false;
+  late final AppStateController _state;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _loadAppSettings();
+    _ownsController = widget.controller == null;
+    _state = widget.controller ?? AppStateController();
+    _state.addListener(_onStateChanged);
+    _state.loadPreferences();
   }
 
-  Future<void> _loadAppSettings() async {
-    final preferences = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    final darkModeEnabled = preferences.getBool(_darkModeEnabledKey) ?? false;
-    AppColors.isDarkMode = darkModeEnabled;
-    setState(() {
-      _notificationsEnabled =
-          preferences.getBool(_notificationsEnabledKey) ?? true;
-      _darkModeEnabled = darkModeEnabled;
-    });
+  void _onStateChanged() {
+    if (mounted) setState(() {});
   }
 
-  Future<void> _setNotificationsEnabled(bool enabled) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(_notificationsEnabledKey, enabled);
-    if (!mounted) return;
-    setState(() => _notificationsEnabled = enabled);
-  }
-
-  Future<void> _setDarkModeEnabled(bool enabled) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(_darkModeEnabledKey, enabled);
-    if (!mounted) return;
-    AppColors.isDarkMode = enabled;
-    setState(() => _darkModeEnabled = enabled);
+  @override
+  void dispose() {
+    _state.removeListener(_onStateChanged);
+    if (_ownsController) {
+      _state.dispose();
+    }
+    super.dispose();
   }
 
   ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final cardColor =
+        isDark ? const Color(0xFF1B2935) : const Color(0xFFFFFFFF);
+    final bgColor =
+        isDark ? const Color(0xFF101820) : const Color(0xFFF4F7FA);
+    final textColor =
+        isDark ? const Color(0xFFE7EEF5) : const Color(0xFF0D1B2A);
+    final subColor =
+        isDark ? const Color(0xFFB7C7D6) : const Color(0xFF4A6278);
+    final borderColor =
+        isDark ? const Color(0xFF344554) : const Color(0xFFDDE3EC);
+
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.blue,
       brightness: brightness,
     ).copyWith(
       primary: AppColors.blue,
       onPrimary: Colors.white,
-      surface: AppColors.card,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.textSub,
-      outline: AppColors.border,
+      surface: cardColor,
+      onSurface: textColor,
+      onSurfaceVariant: subColor,
+      outline: borderColor,
     );
-    final baseTextTheme = brightness == Brightness.dark
-        ? ThemeData.dark().textTheme
-        : ThemeData.light().textTheme;
+    final baseTextTheme =
+        isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
     return ThemeData(
       brightness: brightness,
       useMaterial3: true,
       fontFamily: GoogleFonts.cairo().fontFamily,
-      scaffoldBackgroundColor: AppColors.bg,
+      scaffoldBackgroundColor: bgColor,
       colorScheme: colorScheme,
       textTheme: GoogleFonts.cairoTextTheme(baseTextTheme),
     );
@@ -84,7 +84,7 @@ class _UniwayAppState extends State<UniwayApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'UNIWAY - دليل الخدمات الجامعية الذكي',
+      title: '${AppConstants.appName} - ${AppConstants.appSubtitle}',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar'), Locale('en')],
@@ -95,7 +95,7 @@ class _UniwayAppState extends State<UniwayApp> {
       ],
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
-      themeMode: _darkModeEnabled ? ThemeMode.dark : ThemeMode.light,
+      themeMode: _state.darkModeEnabled ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
@@ -103,10 +103,11 @@ class _UniwayAppState extends State<UniwayApp> {
         );
       },
       home: AppRoot(
-        notificationsEnabled: _notificationsEnabled,
-        darkModeEnabled: _darkModeEnabled,
-        onNotificationsChanged: _setNotificationsEnabled,
-        onDarkModeChanged: _setDarkModeEnabled,
+        state: _state,
+        notificationsEnabled: _state.notificationsEnabled,
+        darkModeEnabled: _state.darkModeEnabled,
+        onNotificationsChanged: _state.setNotificationsEnabled,
+        onDarkModeChanged: _state.setDarkModeEnabled,
       ),
     );
   }

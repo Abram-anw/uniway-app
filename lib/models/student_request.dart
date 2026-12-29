@@ -1,3 +1,4 @@
+/// نماذج طلبات شؤون الطلاب الموحّدة مع دعم JSON serialization للاستعداد للـ Backend.
 class RequestItem {
   final String id;
   final String labelAr;
@@ -14,6 +15,26 @@ class RequestItem {
     this.maxFiles = 1,
     this.copiesNote,
   });
+
+  bool get isUpload => kind == 'upload' || kind == 'payment_proof';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'labelAr': labelAr,
+        'kind': kind,
+        'hintAr': hintAr,
+        'maxFiles': maxFiles,
+        'copiesNote': copiesNote,
+      };
+
+  factory RequestItem.fromJson(Map<String, dynamic> json) => RequestItem(
+        id: json['id'] as String,
+        labelAr: json['labelAr'] as String,
+        kind: json['kind'] as String,
+        hintAr: json['hintAr'] as String?,
+        maxFiles: json['maxFiles'] as int? ?? 1,
+        copiesNote: json['copiesNote'] as String?,
+      );
 }
 
 class StudentRequestType {
@@ -21,6 +42,7 @@ class StudentRequestType {
   final String titleAr;
   final String descriptionAr;
   final String iconName;
+  final String badgeLabel;
   final List<RequestItem> items;
 
   const StudentRequestType({
@@ -28,11 +50,11 @@ class StudentRequestType {
     required this.titleAr,
     required this.descriptionAr,
     required this.iconName,
+    this.badgeLabel = 'طلب',
     required this.items,
   });
 
-  Iterable<RequestItem> get uploadItems =>
-      items.where((item) => item.kind == 'upload' || item.kind == 'payment_proof');
+  Iterable<RequestItem> get uploadItems => items.where((item) => item.isUpload);
 }
 
 class StudentRequestSubmission {
@@ -43,6 +65,18 @@ class StudentRequestSubmission {
   final int progressSteps;
   final Map<String, List<String>> uploadedFiles;
 
+  /// نوع الهيكل: 'student_affairs' أو 'graduation'.
+  final String requestKind;
+
+  /// بيانات النموذج الموحّد أو بيانات شهادة التخرج (للتتبع والربط مع الـ Backend).
+  final Map<String, dynamic> formData;
+
+  /// سجل الحالات.
+  final List<String> statusHistory;
+
+  /// إجمالي خطوات التقدم الموحّدة بين كل الشاشات (إرسال، مراجعة، اعتماد).
+  static const int totalSteps = 3;
+
   const StudentRequestSubmission({
     required this.request,
     required this.id,
@@ -50,7 +84,58 @@ class StudentRequestSubmission {
     required this.status,
     required this.progressSteps,
     this.uploadedFiles = const {},
+    this.requestKind = 'student_affairs',
+    this.formData = const {},
+    this.statusHistory = const ['تم إرسال الطلب'],
   });
+
+  bool get isCompleted => status == 'مكتمل';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'requestTypeId': request.id,
+        'requestKind': requestKind,
+        'submittedAt': submittedAt,
+        'status': status,
+        'progressSteps': progressSteps,
+        'uploadedFiles': uploadedFiles,
+        'formData': formData,
+        'statusHistory': statusHistory,
+      };
+}
+
+/// بيانات النموذج الموحّد لكل طلبات شئون الطلاب.
+class StudentAffairsFormData {
+  final String studentName;
+  final String universityId;
+  final String nationalId;
+  final String dateOfBirth;
+  final String requestTypeId;
+  final String requestTypeTitle;
+  final String mobileNumber;
+  final String? details;
+
+  const StudentAffairsFormData({
+    required this.studentName,
+    required this.universityId,
+    required this.nationalId,
+    required this.dateOfBirth,
+    required this.requestTypeId,
+    required this.requestTypeTitle,
+    required this.mobileNumber,
+    this.details,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'studentName': studentName,
+        'universityId': universityId,
+        'nationalId': nationalId,
+        'dateOfBirth': dateOfBirth,
+        'requestTypeId': requestTypeId,
+        'requestTypeTitle': requestTypeTitle,
+        'mobileNumber': mobileNumber,
+        if (details != null && details!.isNotEmpty) 'details': details,
+      };
 }
 
 const bool mockMilitaryEducationPassed = true;
@@ -68,10 +153,20 @@ const List<StudentRequestType> studentRequestTypes = [
         kind: 'upload',
         maxFiles: 2,
       ),
-      RequestItem(id: 'high-school-certificate', labelAr: 'صورة من شهادة الثانوية العامة', kind: 'upload'),
-      RequestItem(id: 'national-id', labelAr: 'صورة من البطاقة الشخصية', kind: 'upload'),
-      RequestItem(id: 'birth-certificate', labelAr: 'صورة من شهادة الميلاد', kind: 'upload'),
-      RequestItem(id: 'personal-photo', labelAr: 'صورة شخصية 4×6', kind: 'upload'),
+      RequestItem(
+          id: 'high-school-certificate',
+          labelAr: 'صورة من شهادة الثانوية العامة',
+          kind: 'upload'),
+      RequestItem(
+          id: 'national-id',
+          labelAr: 'صورة من البطاقة الشخصية',
+          kind: 'upload'),
+      RequestItem(
+          id: 'birth-certificate',
+          labelAr: 'صورة من شهادة الميلاد',
+          kind: 'upload'),
+      RequestItem(
+          id: 'personal-photo', labelAr: 'صورة شخصية 4×6', kind: 'upload'),
     ],
   ),
   StudentRequestType(
@@ -80,7 +175,10 @@ const List<StudentRequestType> studentRequestTypes = [
     descriptionAr: 'المستندات والخطوات المطلوبة لتقديم هذا الطلب',
     iconName: 'file',
     items: [
-      RequestItem(id: 'status-high-school-certificate', labelAr: 'صورة من شهادة الثانوية العامة', kind: 'upload'),
+      RequestItem(
+          id: 'status-high-school-certificate',
+          labelAr: 'صورة من شهادة الثانوية العامة',
+          kind: 'upload'),
       RequestItem(
         id: 'status-fees',
         labelAr: 'صورة من دفع مصروفات بيان الحالة من على موقع UMS',
@@ -96,15 +194,15 @@ const List<StudentRequestType> studentRequestTypes = [
     items: [
       RequestItem(
         id: 'track-form',
-        labelAr: 'استمارة تعديل مسار من غرفة الـ IT',
+        labelAr: 'نموذج طلب تعديل المسار',
         kind: 'upload',
-        hintAr: 'ارفع صورة الاستمارة بعد تعبئتها وختمها',
+        hintAr: 'ارفع نسخة PDF أو صورة من النموذج الرقمي المكتمل',
       ),
       RequestItem(
         id: 'track-stamps',
-        labelAr: 'ختم من المرشد الأكاديمي ورئيس القسم القادم منه والقادم إليه',
-        kind: 'physical_step',
-        hintAr: 'تُختم الاستمارة قبل رفع صورتها',
+        labelAr: 'خطابات الموافقة من المرشد والقسمين',
+        kind: 'upload',
+        hintAr: 'ارفع المستندات الموقعة إلكترونيًا إن وجدت',
       ),
       RequestItem(
         id: 'track-fees',
@@ -119,8 +217,16 @@ const List<StudentRequestType> studentRequestTypes = [
     descriptionAr: 'المستندات والخطوات المطلوبة لتقديم هذا الطلب',
     iconName: 'clipboard',
     items: [
-      RequestItem(id: 'appeal-form-withdraw', labelAr: 'سحب استمارة من غرفة الـ IT', kind: 'physical_step'),
-      RequestItem(id: 'appeal-form-submit', labelAr: 'تسليمها لشئون الطلاب', kind: 'physical_step'),
+      RequestItem(
+        id: 'appeal-grade-report',
+        labelAr: 'كشف الدرجات الخاص بالمادة المتظلم منها',
+        kind: 'upload',
+      ),
+      RequestItem(
+        id: 'appeal-payment',
+        labelAr: 'إيصال دفع رسوم التظلم',
+        kind: 'payment_proof',
+      ),
     ],
   ),
   StudentRequestType(
@@ -129,8 +235,11 @@ const List<StudentRequestType> studentRequestTypes = [
     descriptionAr: 'المستندات والخطوات المطلوبة لتقديم هذا الطلب',
     iconName: 'idCard',
     items: [
-      RequestItem(id: 'registration-form-withdraw', labelAr: 'سحب استمارة من الشئون', kind: 'physical_step'),
-      RequestItem(id: 'registration-form-return', labelAr: 'تسليمها مرة أخرى للشئون', kind: 'physical_step'),
+      RequestItem(
+        id: 'registration-national-id',
+        labelAr: 'صورة من البطاقة الشخصية أو الهوية الجامعية',
+        kind: 'upload',
+      ),
       RequestItem(
         id: 'registration-fees',
         labelAr: 'صورة من دفع مصروفات طلب إثبات قيد من على موقع الـ UMS',
@@ -162,7 +271,10 @@ const List<StudentRequestType> studentRequestTypes = [
     descriptionAr: 'المستندات والخطوات المطلوبة لتقديم هذا الطلب',
     iconName: 'metro',
     items: [
-      RequestItem(id: 'metro-form', labelAr: 'سحب استمارة من المترو', kind: 'physical_step'),
+      RequestItem(
+          id: 'metro-university-id',
+          labelAr: 'صورة من الهوية الجامعية',
+          kind: 'upload'),
       RequestItem(
         id: 'metro-fees',
         labelAr: 'صورة من دفع مصروفات طلب كارنيه من على موقع الـ UMS',
@@ -173,17 +285,20 @@ const List<StudentRequestType> studentRequestTypes = [
         labelAr: '3 صور شخصية 4×6',
         kind: 'upload',
         maxFiles: 3,
-        copiesNote: 'سلّم النسخ الورقية حسب العدد المطلوب',
       ),
     ],
   ),
   StudentRequestType(
     id: 'graduation',
-    titleAr: 'طلب شهادة تخرج',
+    titleAr: 'طلب شهادة التخرج',
     descriptionAr: 'المستندات والخطوات المطلوبة لتقديم هذا الطلب',
     iconName: 'award',
     items: [
-      RequestItem(id: 'graduation-form', labelAr: 'سحب طلب شهادة التخرج من غرفة الـ IT', kind: 'physical_step'),
+      RequestItem(
+        id: 'graduation-id',
+        labelAr: 'صورة من الهوية الجامعية',
+        kind: 'upload',
+      ),
       RequestItem(
         id: 'graduation-fees',
         labelAr: 'صورة من دفع مصروفات طلب شهادة التخرج من على موقع الـ UMS',

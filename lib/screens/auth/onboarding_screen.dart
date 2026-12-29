@@ -24,14 +24,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  void _prev() {
+    if (_index > 0) {
+      _controller.previousPage(duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
         final slide = onboardSlides[_index];
+        final slideBg = AppColors.isDarkMode ? AppColors.bg : slide.bg;
         return ColoredBox(
-          color: slide.bg,
+          color: slideBg,
           child: SafeArea(
             child: Column(
               children: [
@@ -46,7 +53,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 _PageIndicator(index: _index, color: slide.accent),
                 const SizedBox(height: 15),
-                _NavigationButtons(index: _index, color: slide.accent, onNext: _next),
+                _NavigationButtons(
+                  index: _index,
+                  color: slide.accent,
+                  onNext: _next,
+                  onPrev: _prev,
+                ),
                 const SizedBox(height: 16),
               ],
             ),
@@ -191,7 +203,13 @@ class _NavigationButtons extends StatelessWidget {
   final int index;
   final Color color;
   final VoidCallback onNext;
-  const _NavigationButtons({required this.index, required this.color, required this.onNext});
+  final VoidCallback onPrev;
+  const _NavigationButtons({
+    required this.index,
+    required this.color,
+    required this.onNext,
+    required this.onPrev,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +234,10 @@ class _NavigationButtons extends StatelessWidget {
                   mainAxisAlignment: isFirst ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
                   children: [
                     if (!isFirst) const Icon(Icons.chevron_left, size: 21),
-                    Text(index == 2 ? 'ابدأ الاستخدام' : isFirst ? 'التالي' : 'التالي', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w800)),
+                    Text(
+                      index == 2 ? 'ابدأ الاستخدام' : 'التالي',
+                      style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w800),
+                    ),
                     if (isFirst) const Icon(Icons.chevron_left, size: 21),
                   ],
                 ),
@@ -229,11 +250,11 @@ class _NavigationButtons extends StatelessWidget {
               width: 42,
               height: 36,
               child: OutlinedButton(
-                onPressed: onNext,
+                onPressed: onPrev,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textSub,
                   padding: EdgeInsets.zero,
-                  side: const BorderSide(color: Color(0xFFD7E1EA)),
+                  side: BorderSide(color: AppColors.border),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Icon(Icons.chevron_right, size: 22),

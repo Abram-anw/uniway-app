@@ -50,4 +50,8 @@ const Map<String, String> appIconPaths = {
   'grid4': 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
   'military': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4',
   'arrowRight': 'M5 12h14 M12 5l7 7-7 7',
+  'metro': 'M4 11V6a2 2 0 012-2h12a2 2 0 012 2v5 M4 11h16 M4 11v5a2 2 0 002 2h12a2 2 0 002-2v-5 M8 15h.01 M16 15h.01 M7 21l2-3 M17 21l-2-3',
+  'mapPin': 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z M12 10a3 3 0 100-6 3 3 0 000 6z',
+  'externalLink': 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6 M15 3h6v6 M10 14L21 3',
+  'navigation': 'M3 11l19-9-9 19-2-8-8-2z',
 };

@@ -1,49 +1,50 @@
-# UNIWAY — دليل الخدمات الجامعية الذكي (نسخة Flutter للطلاب)
+# UNIWAY — دليل الخدمات الجامعية الذكي (Flutter)
 
-تطبيق **Flutter/Dart** للطلاب المسجلين وطلاب الثانوية العامة، مع دعم خدمات الطالب والتقديم وتتبع طلبات الالتحاق.
+تطبيق **Flutter/Dart** للطلاب المسجلين وطلاب الثانوية العامة، لتسهيل اكتشاف الإجراءات الجامعية، إدارة المقررات والدرجات، تقديم وتتبع طلبات شؤون الطلاب، والتقديم لطلبات الالتحاق.
 
-## التشغيل
+> **الحالة الحالية:** واجهة كاملة وتدفقات محلية/تجريبية (Mock Data + Local State + SharedPreferences). التطبيق جاهز لربط Backend حقيقي عبر طبقة `lib/repositories/` و`lib/core/api_contracts.dart`، راجع [docs/api-contracts.md](docs/api-contracts.md).
+
+## التشغيل والاختبار
 
 ```bash
 flutter pub get
 flutter run
+flutter analyze
+flutter test
 ```
 
-يتطلب Flutter SDK 3.3 أو أحدث (انظر `pubspec.yaml`).
+يتطلب Flutter SDK متوافقًا مع Dart `>=3.3.0 <4.0.0`.
 
 ## هيكل المشروع
 
 ```text
 lib/
-  main.dart                 نقطة البداية (MaterialApp + RTL)
-  app_root.dart             آلة التنقل بين كل الشاشات
-  theme/
-    app_colors.dart         لوحة الألوان
-    app_icon.dart           رسم الأيقونات
-    app_icon_paths.dart     مسارات SVG للأيقونات
-  models/
-    procedure.dart          نموذج الإجراءات الجامعية
-    mock_data.dart          البيانات التجريبية
-    student_request.dart    أنواع طلبات شؤون الطلاب
-    floor_rooms.dart        بيانات مخطط المبنى
-  widgets/
-    common.dart             مكونات مشتركة
-    bottom_nav.dart         شريط التنقل السفلي
+  main.dart                    نقطة البداية (MaterialApp + RTL + Theme)
+  app_root.dart                التنقل المركزي + PopScope لزر الرجوع
+  core/
+    app_constants.dart         ثوابت التطبيق والإصدار ومفاتيح التخزين
+    api_contracts.dart         ApiResult / ApiError / ApiEndpoints
+  data/
+    mock_seed_data.dart        مصدر الحقيقة الوحيد للبيانات التجريبية
+  models/                      نماذج البيانات الموحّدة مع JSON serialization
+  repositories/                واجهات Repositories + تنفيذات Mock
+  services/                    PreferencesService, FileUploadService, AssistantService
+  state/
+    app_state_controller.dart  إدارة الحالة الموحّدة (ChangeNotifier)
+  theme/                       الألوان (فاتح/داكن) ورسم أيقونات SVG
+  widgets/                     مكونات مشتركة (BackHeader, ConfirmDialogOverlay, BottomNav)
   screens/
-    auth/                   تسجيل الدخول والتعريف بالتطبيق
-    student/                شاشات الطالب
-    high_school/            مسار تقديم طلاب الثانوية
+    auth/                      Onboarding + Login
+    student/
+      requests/                بوابة وطلبات شؤون الطلاب (مقسّمة إلى ملفات صغيرة)
+      settings/                الإعدادات، الحساب، الدعم، التقييم (مقسّمة إلى ملفات صغيرة)
+      ...                      الرئيسية، البحث، المقررات، الدرجات، المستندات، المحاضرات، المحادثات، الخريطة
+    high_school/               مسار تقديم وتتبع طلاب الثانوية (مقسّم)
+docs/
+  brief                        ملخص المشروع المعتمد
+  api-contracts.md             عقود الـ API المستقبلية
 ```
 
-## ملاحظات على التحويل
+## ملاحظة حول المستندات القديمة
 
-* **البيانات:** البيانات التجريبية مستخرجة من الكود الأصلي للمشروع.
-* **الأيقونات:** تُرسم مسارات SVG باستخدام حزمة `path_drawing`.
-* **التنقل:** يتولى `app_root.dart` إدارة التنقل بين الشاشات.
-* **خريطة المبنى:** تستخدم شبكة مبسطة للغرف مع بيانات الغرف والإحداثيات.
-* **إدارة متطلبات الطلبات:** نسخة مبسطة للعرض والحفظ.
-* يعتمد المشروع على حزمتَي `google_fonts` و`path_drawing` للخطوط والأيقونات.
-
-## uniway-app
-
-مشروع UNIWAY لإدارة الخدمات الجامعية باستخدام Flutter.
+الملفات `docs/documentation.md` و`docs/api-notes.md` و`docs/project-progress.md` تخص نسخة/فكرة قديمة (AI Study App / Firebase) ولا تعكس كود UNIWAY الحالي. اعتمد على `docs/brief` و`docs/api-contracts.md` وهذا الملف كمراجع دقيقة.

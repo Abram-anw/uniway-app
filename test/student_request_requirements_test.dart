@@ -21,7 +21,7 @@ void main() {
     expect(destinations, ['grade-appeal-request']);
   });
 
-  testWidgets('grade appeal shows paper steps without requiring uploads',
+  testWidgets('grade appeal uses the digital student affairs form',
       (tester) async {
     final request = studentRequestTypes
         .firstWhere((request) => request.id == 'grade-appeal-request');
@@ -38,12 +38,8 @@ void main() {
       ),
     );
 
-    expect(find.text('طلب تظلم'), findsOneWidget);
-    expect(find.text('سحب استمارة من غرفة الـ IT'), findsOneWidget);
-    expect(find.text('تسليمها لشئون الطلاب'), findsOneWidget);
-    expect(find.text('هذا الطلب يتم ورقيًا، اتبع الخطوات أعلاه.'),
-        findsOneWidget);
-    expect(find.text('رفع الملف'), findsNothing);
-    expect(find.text('إرسال الطلب'), findsNothing);
+    expect(find.text('طلب تظلم'), findsWidgets);
+    expect(find.text('نموذج طلبات شئون الطلاب الموحّد'), findsOneWidget);
+    expect(find.text('إرسال الطلب'), findsOneWidget);
   });
 }

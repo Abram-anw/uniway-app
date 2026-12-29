@@ -61,8 +61,16 @@ class SimpleAppBar extends StatelessWidget {
   final String? subtitle;
   final bool showNotif;
   final VoidCallback? onNotif;
+  final Widget? trailing;
 
-  const SimpleAppBar({super.key, required this.title, this.subtitle, this.showNotif = false, this.onNotif});
+  const SimpleAppBar({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.showNotif = false,
+    this.onNotif,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -81,13 +89,15 @@ class SimpleAppBar extends StatelessWidget {
               ],
             ),
           ),
+          if (trailing != null) trailing!,
           if (showNotif)
             InkWell(
               onTap: onNotif,
+              borderRadius: BorderRadius.circular(19),
               child: Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(color: AppColors.blueLight, borderRadius: BorderRadius.circular(19)),
+                decoration: BoxDecoration(color: AppColors.softBlue, borderRadius: BorderRadius.circular(19)),
                 alignment: Alignment.center,
                 child: const AppIcon('bell', size: 18, color: AppColors.blue),
               ),
@@ -404,6 +414,116 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(text, textAlign: TextAlign.center, style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textSub)),
         ],
+      ),
+    );
+  }
+}
+
+/// نافذة تأكيد موحّدة (بدلًا من تكرارها في عدة شاشات).
+class ConfirmDialogOverlay extends StatelessWidget {
+  final String title;
+  final String body;
+  final String confirmLabel;
+  final String cancelLabel;
+  final Color confirmColor;
+  final VoidCallback onCancel;
+  final VoidCallback onConfirm;
+
+  const ConfirmDialogOverlay({
+    super.key,
+    required this.title,
+    required this.body,
+    this.confirmLabel = 'تأكيد',
+    this.cancelLabel = 'إلغاء',
+    this.confirmColor = AppColors.blue,
+    required this.onCancel,
+    required this.onConfirm,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withValues(alpha: 0.45),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(24),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: GoogleFonts.cairo(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              body,
+              style: GoogleFonts.cairo(
+                fontSize: 13,
+                color: AppColors.textSub,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: onConfirm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: confirmColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      confirmLabel,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onCancel,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.text,
+                      side: BorderSide(color: AppColors.border),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      cancelLabel,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
